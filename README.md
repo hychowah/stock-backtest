@@ -142,8 +142,9 @@ target/release/bt serve --home tmp/try
 
 Open `http://127.0.0.1:3000`. Press Ctrl+C to stop the server.
 
-**Daily use:** install the program with `./install.sh` and follow
-[docs/running.md](docs/running.md).
+**Daily use:** install with `./install.sh` (Python 3, rsync and a systemd user
+manager are also needed) and follow [docs/running.md](docs/running.md) for
+the launcher and automatic updates from local `main`.
 
 ## Documentation
 

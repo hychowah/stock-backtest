@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check installation and daily maintenance with private homes
+        run: python3 tests/test_runtime.py
       - name: Run the Rust tests, which write the TypeScript types afresh
         # ts-rs never deletes the file of a removed type: removing the folder
         # first makes such a file show as deleted in the next step.

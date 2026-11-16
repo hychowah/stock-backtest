@@ -12,8 +12,10 @@ command.
 |---|---|
 | `bin/bt` | The program. Without `--home`, it uses the folder above `bin/`. |
 | `web/` | The website that `bin/bt serve` serves. |
-| `logs/update.log` | The output of the nightly update and of the updates that the site starts. |
+| `bin/backtest-web` | The terminal launcher and nightly maintenance command. |
+| `logs/update.log` | Application builds, nightly data updates and updates started by the site. |
 | `installed-commit` | The Git commit that was installed. |
+| `source-checkout` | The local Git checkout whose committed `main` is installed nightly. |
 | `raw/` | The raw provider files. `install.sh` does not make or change it. |
 | `data/` | The prepared data (`data/prepared/`), the list of runs (`data/app.sqlite`), the result files (`data/runs/`) and the update record (`data/update.json`). |
 
@@ -25,48 +27,74 @@ From the source checkout, with no tracked changes, run:
 ./install.sh
 ```
 
-It builds the program and the website, copies them to the runtime folder and
-writes the user units `bt-update.service` and `bt-update.timer`. It does not
-change `raw/` or `data/`, and it restarts nothing. An update of the program
-is the same command. Then do these steps in this order:
+The installer needs Python 3, Git, Rust, Node/npm, rsync and a systemd user
+manager. It builds an isolated snapshot of the checkout's committed `HEAD`,
+then installs the program, website, launcher and user units. It waits for any
+data update to finish before replacing files. It does not download data,
+restart the website or enable a timer. Build failures leave the installation
+alone. Compiler output is reused under the source checkout's ignored
+`tmp/application-build/`.
 
-1. Restart the site (see below). A running site keeps the old program, and
-   its Update data button fails until the restart.
-2. When no update is running (`~/runtime/stock-backtest/bin/bt data status`
-   shows it), prepare the data again. A new program can need a new
-   preparation.
+After a manual install, stop the site, prepare the data when no update runs,
+and start it with the launcher below:
 
 ```bash
 ~/runtime/stock-backtest/bin/bt data prepare
+~/runtime/stock-backtest/bin/backtest-web
 ```
 
-## The nightly update
+For the initial switch from a directly launched `bt serve`, stop that terminal
+first. On Windows, replace the existing `backtest-web.cmd` launcher with
+[`ops/backtest-web.cmd`](../ops/backtest-web.cmd). It uses Ubuntu in WSL and
+retains the Tailscale forward and browser opening behavior.
 
-Turn the nightly update on once:
+## Automatic application and data updates
+
+Enable the existing daily timer once:
 
 ```bash
 loginctl enable-linger
 systemctl --user enable --now bt-update.timer
 ```
 
-Linger lets the timer run when you are not logged in. The timer runs
-`bin/bt data update` every day at 23:00 UTC. If the computer was off at that
-time, it runs at the next start. Its output goes to `logs/update.log`. To
-turn it off, run `systemctl --user disable --now bt-update.timer`.
+At 23:00 UTC (07:00 Hong Kong time), maintenance checks **local committed
+`main`**. It does not fetch or pull Git, and ignores the checkout's current
+branch and uncommitted edits. Keep that checkout available.
 
-To see the last update, run `bin/bt data status`, or open the data page of
-the site (**Data & preparation**).
+When the commit changes, it builds while the installed site keeps running,
+waits for an active data update to finish, stops the managed website,
+installs, prepares the data and restarts the website if it was open. An
+unchanged commit needs no build or restart. A stopped website stays stopped.
+It then runs `bt data update` as before. A failed build keeps the installed
+version, still runs the data update and retries the build the next night.
+
+Linger permits maintenance without an open terminal. A missed timer runs at
+the next start. Output goes to `logs/update.log`. Disable both automatic
+application and data updates with `systemctl --user disable --now
+bt-update.timer`. Data-page updates remain available.
+
+If installation or preparation fails after the website stops, it stays
+stopped: there is no rollback across prepared-data formats. Check the log,
+fix the reported error, rerun `./install.sh` if installation was incomplete,
+then prepare data and start the launcher. Do not prepare while a data update
+runs (`bin/bt data status` shows its state).
 
 ## Start and stop the site
 
 ```bash
-~/runtime/stock-backtest/bin/bt serve
+~/runtime/stock-backtest/bin/backtest-web
 ```
 
-The site is at `http://127.0.0.1:3000`, on this computer only. Use a
-forward to reach it from another device. Keep the terminal open. Press
-Ctrl+C to stop the site. A run in progress then waits in the queue again,
-and an update in progress continues.
+The launcher starts `bt-web.service` and follows its logs. The site is at
+`http://127.0.0.1:3000`, on this computer only; use a forward for other devices.
+Keep the terminal open. Ctrl+C or closing it stops the site. During an
+application installation, stopping waits for activation to finish and then
+stops the replacement, so it cannot unexpectedly come back. An interrupted
+backtest returns to the queue; a data update continues.
+
+The website service is not enabled at login. Use one launcher terminal at a
+time. Direct `bt serve` remains available for development, but automatic
+application updates manage only the named website service.
 
 ## The data page
 

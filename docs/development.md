@@ -20,8 +20,9 @@ product, and [Running the program](running.md) the installed site.
   exports read the same rows.
 - **Two faces of the same commands.** The website (`bt serve`) and the command
   line call the same commands, so a test gives the same numbers in both.
-- **The nightly update.** A user timer runs `bt data update` every night.
-  It downloads, then prepares every market.
+- **The nightly update.** A user timer installs newer committed local `main`,
+  then runs `bt data update`. The operations script coordinates the website
+  service with data preparation and downloads.
 
 ## Project layout
 
@@ -32,11 +33,12 @@ product, and [Running the program](running.md) the installed site.
 | `fixtures/` | The frozen test data ([fixtures/README.md](../fixtures/README.md)) |
 | `results/` | The frozen January study record ([results/README.md](../results/README.md)) |
 | `docs/` | The [command-line guide](command-line.md), [methodology](methodology.md), [parameter catalog](parameter-catalog.md) and [running the program](running.md) |
-| `install.sh` | Builds and installs the program and the website |
+| `install.sh`, `ops/` | Committed-version installation, daily maintenance and the terminal launcher |
 
 ## Testing
 
 ```bash
+python3 tests/test_runtime.py             # installer and launcher behavior
 cargo test --locked                      # Rust tests, from the root
 cd web && npm ci && npm run check && npm test && npm run build
 npx playwright test                      # browser checks, in web/
