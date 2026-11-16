@@ -99,6 +99,11 @@ test("the curve is a band for random dates and a line for a fixed schedule, with
   await expect(line).toContainText(growth[growth.length - 1]!.day);
   await hoverChart(page, "#curve-trial-chart", 0.3, line, "Strategy");
   await expect(line).not.toContainText(growth[growth.length - 1]!.day);
+  await page.getByRole("slider", { name: "Chart date" }).focus();
+  await page.keyboard.press("Home");
+  await expect(line).toContainText(growth[0]!.day);
+  await page.keyboard.press("End");
+  await expect(line).toContainText(growth[growth.length - 1]!.day);
 });
 
 test("a fixed schedule shows a bar for the strategy and for SPY in each period", async ({ page, home }) => {

@@ -1,26 +1,12 @@
 /* Mounted task areas share the existing owners and controls. */
-:root{background:#f5f6f2;color:#243831}
 /* The fixed status bar is 64px tall; keep content and scrolled-to rows above it. */
 html{scroll-padding-bottom:78px}
 body{padding-bottom:78px}
-main{max-width:1680px;margin-left:208px;margin-right:auto;padding:25px 32px 35px}
-#workspace-nav{position:fixed;inset:0 auto 0 0;width:208px;padding:32px 18px;background:#172e26;color:#c7d5c3;display:flex;flex-direction:column;gap:8px;z-index:6}
-#workspace-nav>a,#workspace-nav>button{border:0;background:none;text-align:left;color:inherit;border-radius:7px;text-decoration:none;padding:12px 14px;font-size:13px;line-height:1.5;min-height:44px}
-#workspace-nav>button[aria-current=page]{background:#314d3b;color:#f3f7e8}
-#workspace-nav>a:hover,#workspace-nav>button:hover{background:#294534}
-#workspace-nav .workspace-brand{font-family:Georgia,serif;font-size:30px;letter-spacing:1px;color:#eef4df;margin-bottom:27px;line-height:1.1}
-.workspace-brand small{display:block;font:9px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin-top:8px;color:#a2b59c}
-#workspace-queue-count{float:right;font-size:10px;color:#e2eccf;background:#496149;border-radius:3px;padding:2px 5px}
-main>header{padding-bottom:15px;font-size:11px;align-items:center}
-main>header .eyebrow{font-size:10px;letter-spacing:1px}
-main>header .pill{font-size:10px}
-.panel{box-shadow:none;border-color:#dfe5d8;border-radius:10px}
 /* Builder: controls first. Each section shows one help line; the other
    explanations wait in its closed How this works disclosure. */
-#workspace-builder>.panel:first-of-type{margin-top:0;padding-top:18px;padding-bottom:18px}
+#workspace-builder .strategy-panel{margin-top:0;padding-top:18px;padding-bottom:18px}
 #strategy-form h2{margin:0}
 /* The builder buttons stay on the row of the heading, also during a held edit. */
-@media(min-width:601px){#strategy-form>.toolbar>:first-child{flex-basis:200px}}
 #strategy-form select{border:1px solid #ccd5d0;border-radius:5px;background:#fff;padding:9px 6px}
 .section-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
 .section-heading .hint{margin:0}
@@ -46,8 +32,8 @@ label.check>input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-
 .how-it-works{font-size:13px;color:#536762}
 .how-it-works>summary{width:fit-content;min-height:36px;padding:9px 0;cursor:pointer}
 .how-it-works>.hint{max-width:960px;margin:4px 0 10px}
-/* Latest picks: the picks table starts in the first screen. Its facts share the
-   heading row, and the notes of the displayed result follow the table. */
+/* Latest picks share the heading with their summary facts. Recorded fields
+   and selection trails open in the holding panel. */
 #screen-status{margin-bottom:0}
 #latest-view{padding-top:18px}
 #latest-view>.toolbar>h2{flex:0 1 auto;margin:0}
@@ -69,7 +55,7 @@ label.check>input{flex:none;width:20px;height:20px;min-height:0;margin:0;accent-
 .workspace-review-heading p{font-size:12px;margin:0}
 /* The tab row stays at the top of the window while Result review scrolls. It is
    opaque, and a control that gets focus scrolls into view below it. */
-#workspace-review-tabs{position:sticky;top:0;z-index:4;display:flex;gap:28px;margin:-12px 0 24px;padding-top:12px;background:#f5f6f2;border-bottom:1px solid #d7dfcf}
+#workspace-review-tabs{position:sticky;top:0;z-index:4;display:flex;gap:28px;margin:-12px 0 24px;padding-top:12px;background:#f8f9f6;border-bottom:1px solid #d7dfcf}
 html:has(#workspace-review:not([hidden])){scroll-padding-top:66px}
 /* The area below the tab row is at least a window tall, so the row can stay at
    the top of the window while a tab loads its content. */
@@ -118,34 +104,45 @@ html:has(#workspace-review:not([hidden])){scroll-padding-top:66px}
 #schedule-stock-table td:nth-child(2),#schedule-stock-table th:nth-child(2){min-width:160px;text-align:left}
 #schedule-stock-table td:nth-child(3),#schedule-stock-table th:nth-child(3){text-align:left}
 .holding-company{display:block;font-size:11px;font-weight:400;color:#7e8b74;margin-top:5px}
-.holding-details{text-align:left;min-width:90px}
-.holding-details[open]{width:min(360px,50vw)}
-.holding-details summary{font-size:11px;cursor:pointer}
-.holding-details dl{min-width:180px;margin:8px 0;font-size:11px}
-.holding-details dl>div{padding:6px 0;border-bottom:1px solid #e5eadd}
-.holding-details dt{font-size:10px;color:#7e8b74}
-.holding-details dd{margin:3px 0 0;overflow-wrap:anywhere}
-.holding-details button{font-size:11px;min-height:33px}
-.holding-details .step-trail{margin:8px 0;padding-left:18px;font-size:11px;line-height:1.6;overflow-wrap:break-word}
-#workspace-statusbar{position:fixed;bottom:0;left:208px;right:0;z-index:8;background:#e9f0e4;border-top:1px solid #a9bda8;box-shadow:0 -8px 20px #172e2624;min-height:64px;padding:9px 25px;display:flex;align-items:center;gap:18px}
+#workspace-statusbar{position:fixed;bottom:0;left:218px;right:0;z-index:8;background:#f0f4e9;border-top:1px solid #a9bda8;box-shadow:0 -3px 16px #172e2608;min-height:64px;padding:9px 25px;display:flex;align-items:center;gap:18px}
 #workspace-statusbar button{font-size:12px;min-height:40px}
 #workspace-run-open{flex:1;border:0;background:none;text-align:left;padding:5px 0;min-width:0}
 #workspace-run-state{display:block;font-size:12px;font-weight:600;color:#1c3a2f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:850px}
 /* The dot before the state: grey when idle, green when a test runs, amber when the queue is paused or a test stops. */
 #workspace-run-state::before{content:'';display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#9aa797}
-#workspace-run-state[data-state=running]::before{background:#20775e}
+#workspace-run-state[data-state=running]::before{background:#20775e;animation:studio-pulse 1.5s ease-in-out infinite}
 #workspace-run-state[data-state=attention]::before{background:#c98a1a}
 #workspace-run-detail{display:block;font-size:10px;line-height:1.5;color:#536762;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:850px;margin-top:4px;padding-left:16px}
 #workspace-waiting{font-size:11px;color:#536762;white-space:nowrap}
 #workspace-queue-open{background:#193e36;border-color:#193e36;color:#fff;white-space:nowrap}
 #workspace-queue-tray{position:fixed;inset:auto 18px 78px auto;width:min(680px,calc(100% - 36px));max-height:75vh;overflow:auto;border:1px solid #dbe4d0;border-radius:12px;padding:15px;box-shadow:0 12px 50px #193a2630;color:inherit}
-#workspace-queue-tray::backdrop{background:#18352424}
+#workspace-queue-tray::backdrop{background:#18352424;backdrop-filter:blur(2px)}
+#workspace-queue-tray[open]{animation:studio-enter .25s var(--ease)}
 .workspace-tray-close{display:block;margin-left:auto;font-size:12px;min-height:36px}
 #workspace-queue-tray .backtest-queue{border:0;margin:0;padding:15px 5px 5px}
 #workspace-queue-tray .backtest-queue>p.hint{font-size:11px}
-@media(min-width:1900px){main{margin-right:20px;padding-left:42px;padding-right:42px}}
+/* The builder keeps its working controls compact; the lens shows only completed counts. */
+.builder-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:stretch;margin-bottom:22px}.builder-layout>.panel{margin:0}
+.selection-lens{background:#eaf0e2;border:1px solid #e0e8d6;border-radius:12px;padding:24px 22px;display:flex;flex-direction:column;overflow:hidden}
+.selection-lens .eyebrow{font-size:9px}.selection-lens h2{font:27px/1.25 Georgia,serif;color:#506d43;letter-spacing:-.6px;margin:20px 0 5px}.selection-lens p{font-size:12px;line-height:1.8;color:#657e56}
+.selection-threads{width:100%;min-width:0;margin:auto 0;flex:1;max-height:180px;fill:currentColor;color:#729960}.selection-lens[aria-busy=true] .selection-threads g{animation:studio-pulse 1.2s ease-in-out infinite;animation-delay:calc(var(--thread)*80ms)}
+.selection-count{border-top:1px solid #d2dec6;padding-top:18px;display:flex;align-items:center;gap:12px}.selection-count strong{font-size:38px;font-weight:400;letter-spacing:-1.5px;color:#4a6e3e;animation:studio-enter .25s var(--ease)}.selection-count span{font-size:12px;color:#647c55}.selection-state{font-size:11px;line-height:1.7;margin-top:12px;color:#667f56}
+#workspace-builder:not([hidden]),#workspace-runs:not([hidden]),#workspace-review:not([hidden]){animation:studio-enter .25s var(--ease)}
+#workspace-runs{padding-top:25px}.phone-company{display:none}.condition-row{border-bottom:1px solid #edf1e7}.step-rank{background:#f4f8ee}.step-name{color:#617c53}.condition-actions button{border-color:transparent;background:transparent;color:#617358}.condition-actions button:hover:not(:disabled){background:#e5efdc}
+#workspace-headline{padding:0;background:none;border:0;gap:12px}#workspace-headline>div{padding:17px;background:#fff;border:1px solid var(--line);border-radius:10px}
+#curve-all,#curve-trial{border:1px solid var(--line);border-radius:12px;background:#fff;padding:22px;margin-bottom:24px}.curve-reveal{transform-origin:0 0;animation:curve-draw .65s var(--ease)}
+.curve-timeline{display:flex;align-items:center;gap:15px;font-size:12px;color:#64785a}.curve-timeline input{min-height:24px;flex:1;min-width:0;accent-color:var(--accent);padding:0;border:0}
+@keyframes curve-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* One native modal for the inspected holding, with the existing server-derived trail. */
+html:has(dialog[open]){overflow:hidden}.holding-open{font-size:12px;border:0;background:none;white-space:nowrap;color:var(--accent)}
+.holding-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:460px;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);padding:0;background:#fbfcf8;color:#263d35;text-align:left;white-space:normal;overflow:auto;box-shadow:-8px 0 35px #193b2512;font-size:14px}
+.holding-dialog[open]{animation:holding-enter .3s var(--ease)}.holding-dialog::backdrop{background:#1c332c35;backdrop-filter:blur(2px)}.holding-dialog article{padding:24px 30px;min-height:100%}.holding-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}.holding-dialog-heading button{border:0;background:none}.holding-monogram{display:flex;align-items:center;justify-content:center;width:55px;height:55px;border-radius:14px;background:#e8f0df;color:#688b50;font:28px Georgia,serif;margin-bottom:24px}.holding-dialog h2{font-size:28px;line-height:1.3;margin:12px 0 27px;overflow-wrap:anywhere}.holding-dialog h3{font-size:14px;margin:24px 0 16px}.holding-dialog p{font-size:12px;font-weight:600}.holding-dialog dl{margin:0}.holding-dialog dl>div{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.holding-dialog dt{color:#64765c}.holding-dialog dd{margin:0;text-align:right;overflow-wrap:anywhere}.step-trail{padding:0;list-style:none;counter-reset:trail}.step-trail li{position:relative;margin:0;padding:0 0 20px 34px;font-size:12px;line-height:1.8;overflow-wrap:anywhere;counter-increment:trail}.step-trail li:before{content:counter(trail);position:absolute;left:0;top:0;display:grid;place-items:center;width:24px;height:24px;border:1px solid #d9e6ce;border-radius:50%;background:#edf4e6;color:#5c8146;font-size:10px}.step-trail li:not(:last-child):after{content:"";position:absolute;left:11px;top:25px;bottom:3px;width:1px;background:#d9e6ce}
+@keyframes holding-enter{from{transform:translateX(100%)}to{transform:none}}
+@media(min-width:601px){#strategy-form>.toolbar>:first-child{flex-basis:200px}}
 @media(min-width:1400px){#workspace-headline:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:1200px){main{padding-left:23px;padding-right:23px}.workspace-review-layout{grid-template-columns:minmax(0,1fr) 235px;gap:18px}#workspace-settings{padding:17px 14px}.workspace-review-heading{align-items:flex-start;flex-wrap:wrap}.workspace-review-main .latest-facts{gap:14px}.workspace-review-main .latest-facts strong{font-size:23px}}
+@media(max-width:1400px){.builder-layout{display:block}.selection-lens{display:none}.workspace-review-layout{grid-template-columns:minmax(0,1fr) 235px;gap:18px}}
 @media(max-width:1000px){.workspace-review-layout{display:block}.workspace-review-main{display:contents}#workspace-settings{display:none;position:static;max-height:none;margin-top:18px}#workspace-review[data-section=settings] #workspace-settings{display:block}.workspace-phone-settings{display:block}}
-@media(max-width:850px){main{margin-left:0;padding:20px}#workspace-nav{position:static;width:auto;display:flex;flex-direction:row;flex-wrap:wrap;padding:9px 14px;gap:4px}#workspace-nav .workspace-brand{display:none}#workspace-nav>a,#workspace-nav>button{padding:9px 11px;font-size:12px}#workspace-statusbar{left:0;padding:9px 18px}#workspace-queue-count{margin-left:7px}#workspace-nav>a:last-child{margin-left:auto}}
-@media(max-width:600px){main{padding:18px 14px}.builder-options label:not(.check),.schedule-row label:not(.check){flex:1 1 140px}.schedule-row label.check,.random-advanced{margin-top:0}#auto-run-note{min-height:0}.how-it-works>summary{min-height:44px;padding:13px 0}#workspace-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.strategy-actions #queue-name{flex:1 1 100%}#workspace-nav>a,#workspace-nav>button{font-size:11px;text-align:center;padding:8px 5px}#workspace-nav>a:last-child{margin-left:0}#workspace-statusbar{padding:8px 14px;gap:12px}#workspace-waiting{display:none}#workspace-statusbar button{font-size:11px}#workspace-run-state{font-size:11px}#workspace-run-detail{font-size:9px}#workspace-review{padding-top:20px}.workspace-review-heading h1{font-size:24px}#workspace-review-tabs{gap:23px}#workspace-review-tabs button{font-size:12px}#workspace-queue-tray{inset:auto 10px 75px;width:calc(100% - 20px);max-height:78vh;padding:12px}#workspace-settings{padding:18px}.headline,.headline:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}#workspace-headline{padding:14px}#workspace-headline dd{font-size:21px}}
+@media(max-width:850px){#workspace-statusbar{left:0;padding:9px 18px}}
+@media(max-width:600px){.builder-options label:not(.check),.schedule-row label:not(.check){flex:1 1 140px}.schedule-row label.check,.random-advanced{margin-top:0}#auto-run-note{min-height:0}.how-it-works>summary{min-height:44px;padding:13px 0}.strategy-actions #queue-name{flex:1 1 100%}#workspace-statusbar{padding:8px 14px;gap:12px}#workspace-waiting{display:none}#workspace-statusbar button{font-size:11px}#workspace-run-state{font-size:11px}#workspace-run-detail{font-size:10px}#workspace-review{padding-top:20px}.workspace-review-heading h1{font-size:24px}#workspace-review-tabs{gap:23px}#workspace-review-tabs button{font-size:12px}#workspace-queue-tray{inset:auto 10px 75px;width:calc(100% - 20px);max-height:78vh;padding:12px}#workspace-settings{padding:18px}.headline,.headline:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}#workspace-headline dd{font-size:21px}#workspace-headline>div{padding:14px}#curve-all,#curve-trial{padding:16px}.holding-dialog{inset:auto 0 0;width:100%;height:92dvh;border-radius:16px 16px 0 0;border-left:0}.holding-dialog article{padding:20px 24px}.holding-dialog[open]{animation:holding-rise .3s var(--ease)}
+#latest-view table{min-width:0;table-layout:fixed}#latest-view th,#latest-view td{padding:12px 5px}#latest-view th:nth-child(1),#latest-view td:nth-child(1),#latest-view th:nth-child(3),#latest-view td:nth-child(3),#latest-view th:nth-child(5),#latest-view td:nth-child(5),#latest-view th:nth-child(6),#latest-view td:nth-child(6){display:none}#latest-view th:nth-child(2){width:40%}#latest-view th:nth-child(4){width:35%;white-space:normal;font-size:11px}#latest-view th:last-child{width:25%}#latest-view td:nth-child(2),#latest-view th:nth-child(2){position:static;box-shadow:none;white-space:normal;overflow-wrap:anywhere}#latest-view .phone-company{display:block;font-size:10px}#latest-view .holding-open{font-size:11px;padding:8px 0}}
+@keyframes holding-rise{from{transform:translateY(100%)}to{transform:none}}

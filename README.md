@@ -23,21 +23,19 @@ of market data.
 
 The screenshots use the fictional companies and prices of the test data.
 
-**Strategy builder:** four Filter and Rank steps, with the dates of a test.
+**Strategy builder:** ordered filters and rankings, with a summary of the latest screen.
 
 ![Strategy builder](docs/images/strategy-builder.png)
 
-**Runs and saved backtests:** two tests that wait in a paused queue, and five
-saved results with their type, window and CAGR.
+**Runs and saved backtests:** the queue and saved results, with their type, window and CAGR.
 
 ![Runs and saved backtests](docs/images/runs-and-saved.png)
 
-**Result review:** the answer first (here 14 of 24 random-date trials beat
-SPY), then the value of $1 across the trials, with SPY.
+**Result review:** the headline measures, then the value of $1 across random-date trials and SPY.
 
 ![Result review](docs/images/result-review.png)
 
-**Step trail:** one holding's details, and how it passed the steps of two sleeves.
+**Step trail:** a holding's recorded values and the rules that selected it.
 
 ![Step trail](docs/images/step-trail.png)
 

@@ -152,10 +152,11 @@ test("two variants are queued and compared, one result is opened and read, and T
   // Returns: a holding's step trail names its sleeve, then each step it passed, and the rank it won.
   await page.locator("#workspace-review-tabs >> text=Returns").click();
   const holding = page.locator("#schedule-stock-body tr").first();
-  await holding.locator("summary").click();
+  await holding.locator(".holding-open").click();
   const trail = holding.locator(".step-trail").first().locator("li");
   await expect(trail.first()).toHaveText(/^Step 1 · Filter · Market cap · .+ · passed$/);
   await expect(trail.last()).toHaveText(/^Step \d · Rank · .+ · rank \d+ \(kept 1–\d+\)$/);
+  await page.getByRole("button", { name: "Close holding details" }).click();
 
   // Tune this strategy: Build strategy has the sleeves and the dates, and adding it again stores what the first time did.
   await page.locator("#workspace-edit-copy").click();

@@ -1,4 +1,4 @@
-// The style files in the old page's order: its own style, then each panel's.
+import "../styles/theme.css";
 import "../styles/page.css";
 import "../styles/contributions.css";
 import "../styles/responsive.css";

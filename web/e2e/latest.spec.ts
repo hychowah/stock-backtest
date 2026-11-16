@@ -40,31 +40,33 @@ test("the latest picks and a pick's step trail equal the reply of POST /api/scre
   await expect(page.locator("#results-state")).toHaveText("");
   await expect(page.locator("#latest-view thead th").nth(3)).toHaveText("Ranking value · highest");
   for (const [i, pick] of reply.picks.entries()) {
-    // A closed Details shows only its summary.
+    // The shortlist keeps the comparison fields; the panel holds the rest.
     await expect.poll(() => rows.nth(i).locator("td").allInnerTexts()).toEqual([
       String(pick.rank),
       pick.symbol,
       pick.name,
       format(pick.ranking_value, "percent"),
-      pick.exchange,
       pick.sector || "Unknown",
-      format(pick.price, "number"),
       format(pick.market_cap, "usd_million"),
-      format(pick.enterprise_value, "usd_million"),
-      format(pick.ebitda_yield, "percent"),
-      format(pick.ev_ebitda, "multiple"),
-      pick.fiscal,
-      pick.known,
-      pick.price_date,
-      "Details",
+      "Details ↗",
     ]);
   }
 
   const settings = { market: reply.market, schedule: { start: reply.day, end: reply.day }, strategy: DEFAULT.strategy, steps: reply.description.sleeves.map((sleeve) => sleeve.steps) };
   const pick = reply.picks[1]!;
   const [trail] = trailOf(settings, pick, pick.steps);
-  await rows.nth(1).locator("summary").click();
-  await expect(rows.nth(1).locator(".step-trail li")).toHaveText(trail!.lines);
+  const opener = rows.nth(1).getByRole("button", { name: `Details for ${pick.symbol}` });
+  await opener.click();
+  const details = page.getByRole("dialog", { name: `${pick.symbol} holding details` });
+  await expect(details.locator(".step-trail li")).toHaveText(trail!.lines);
+  await expect(details.locator("dd")).toHaveText([
+    pick.exchange, format(pick.price, "number"), format(pick.market_cap, "usd_million"),
+    format(pick.enterprise_value, "usd_million"), format(pick.ebitda_yield, "percent"),
+    format(pick.ev_ebitda, "multiple"), pick.fiscal, pick.known, pick.price_date,
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(details).toHaveCount(0);
+  await expect(opener).toBeFocused();
   expect(trail!.lines[0]).toBe(`Step 1 · Filter · Market cap · ${format(pick.steps[0]!.value, "usd_million")} · passed`);
 
   // The CSV holds the reply's picks under their field names.

@@ -2,27 +2,12 @@ import type { ScreenReply } from "../api/ScreenReply.ts";
 import type { StrategyFile } from "../api/StrategyFile.ts";
 import { Download } from "../common/Download.tsx";
 import { ScrollTable } from "../common/ScrollTable.tsx";
-import { StepTrail } from "../common/StepTrail.tsx";
+import { HoldingDetails } from "../common/HoldingDetails.tsx";
 import { rankingOf, type RunSettings, trailOf } from "../describe.ts";
 import { count, format } from "../format.ts";
 
 /** A latest screen: the strategy sent and the server's reply. */
 export type Screen = { strategy: StrategyFile; reply: ScreenReply };
-
-/** The headings after Rank, Symbol, Company and the ranking value. */
-const HEADS = [
-  "Exchange",
-  "Sector",
-  "Adj. price (USD)",
-  "Market cap",
-  "Enterprise value",
-  "EBITDA/EV",
-  "EV/EBITDA",
-  "Fiscal year-end",
-  "Available from (assumed)",
-  "Price date",
-  "Details",
-];
 
 /** The settings of a screen that its step trails read. */
 function screenSettings(screen: Screen): RunSettings {
@@ -37,13 +22,14 @@ function screenSettings(screen: Screen): RunSettings {
 
 /** The latest picks: the screened session, the count and the picks' medians,
  *  the CSV download, and one row per pick with the value it was ranked on
- *  (written as the result page's holdings write it) and its step trail under
- *  Details. `stale` marks picks that do not match the current settings. */
+ *  (written as the result page's holdings write it). Recorded fields and the
+ *  step trail open in a detail panel. `stale` marks picks that do not match
+ *  the current settings. */
 export function Latest({ screen, stale, hidden }: { screen: Screen | null; stale: boolean; hidden: boolean }) {
   const reply = screen?.reply;
   const settings = screen && screenSettings(screen);
   const rank = settings && rankingOf(settings);
-  const heads = ["Rank", "Symbol", "Company", rank?.heading ?? "Ranking value", ...HEADS];
+  const heads = ["Rank", "Symbol", "Company", rank?.heading ?? "Ranking value", "Sector", "Market cap", "Details"];
   return (
     <section id="latest-view" class="panel" hidden={hidden} data-results-stale={String(stale)}>
       <div class="toolbar">
@@ -82,25 +68,26 @@ export function Latest({ screen, stale, hidden }: { screen: Screen | null; stale
               reply.picks.map((pick) => (
                 <tr key={pick.symbol}>
                   <td>{pick.rank}</td>
-                  <td>{pick.symbol}</td>
+                  <td>{pick.symbol}<small class="holding-company phone-company">{pick.name}</small></td>
                   <td>{pick.name}</td>
                   {/* The trail starts with the first sleeve that picked the stock. */}
                   <td>{format(pick.ranking_value, rank.display(pick.steps[0]?.sleeve ?? 1))}</td>
-                  <td>{pick.exchange}</td>
                   <td>{pick.sector || "Unknown"}</td>
-                  <td>{format(pick.price, "number")}</td>
                   <td>{format(pick.market_cap, "usd_million")}</td>
-                  <td>{format(pick.enterprise_value, "usd_million")}</td>
-                  <td>{format(pick.ebitda_yield, "percent")}</td>
-                  <td>{format(pick.ev_ebitda, "multiple")}</td>
-                  <td>{pick.fiscal}</td>
-                  <td>{pick.known}</td>
-                  <td>{pick.price_date}</td>
                   <td>
-                    <details class="holding-details">
-                      <summary>Details</summary>
-                      <StepTrail trails={trailOf(settings, pick, pick.steps)} />
-                    </details>
+                    <HoldingDetails symbol={pick.symbol} name={pick.name} sector={pick.sector}
+                      trails={trailOf(settings, pick, pick.steps)}
+                      fields={[
+                        ["Exchange", pick.exchange],
+                        ["Adj. price (USD)", format(pick.price, "number")],
+                        ["Market cap", format(pick.market_cap, "usd_million")],
+                        ["Enterprise value", format(pick.enterprise_value, "usd_million")],
+                        ["EBITDA/EV", format(pick.ebitda_yield, "percent")],
+                        ["EV/EBITDA", format(pick.ev_ebitda, "multiple")],
+                        ["Fiscal year-end", pick.fiscal],
+                        ["Available from (assumed)", pick.known],
+                        ["Price date", pick.price_date],
+                      ]}/>
                   </td>
                 </tr>
               ))

@@ -54,3 +54,23 @@ test("the data page lists each market with its prepared data", async ({ page, ho
   }
   await expect(page.locator("h3")).toHaveText(["US", "Hong Kong", "Japan · Tokyo"]);
 });
+
+test("the research screens fit a phone and reduced motion keeps the holding panel still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("#latest-body .holding-open").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const opener = page.locator("#latest-body .holding-open").first();
+  await opener.click();
+  const details = page.getByRole("dialog");
+  await expect(details).toBeVisible();
+  expect(await details.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  for (const path of ["/#/runs", "/#/results", "/data.html"]) {
+    await page.goto(path);
+    await expect(page.locator("#workspace-nav")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

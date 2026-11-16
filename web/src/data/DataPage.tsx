@@ -8,6 +8,7 @@ import { changeData, useDataStatus, useNow } from "../live.ts";
 import { asFailure } from "../read.ts";
 import { errorNote } from "../runs.ts";
 import { active, counts, headline, startButton, steps, stopButton } from "./update.ts";
+import { Navigation } from "../shell/Navigation.tsx";
 
 /** The data page: the update of the data and what data each market has, from
  *  `GET /api/data/status`. The update runs in its own process (`bt data
@@ -15,16 +16,14 @@ import { active, counts, headline, startButton, steps, stopButton } from "./upda
 export function DataPage() {
   const status = useDataStatus();
   return (
-    <main>
+    <>
+    <Navigation active="data"/>
+    <main class="data-main">
       <header>
         <a href="index.html">← Strategy builder</a>
         <span class="eyebrow">Backtest data</span>
       </header>
-      <h1>
-        Keep your data
-        <br />
-        ready for backtests.
-      </h1>
+      <div class="studio-heading"><span class="eyebrow">Know what is behind the numbers</span><h1>Good research starts here.</h1></div>
       <p class="intro">
         Backtests and latest picks read the prepared data of each market. Your saved backtests stay unchanged. Returns and filters use USD; all markets compare against SPY total return.
       </p>
@@ -35,12 +34,13 @@ export function DataPage() {
         {status.value && (
           <>
             <Update update={status.value.update} />
-            {status.value.markets.map((market) => <Market key={market.market} status={market} />)}
+            <div class="market-cards">{status.value.markets.map((market) => <Market key={market.market} status={market} />)}</div>
           </>
         )}
       </section>
       <footer>No downloads start when you open this page.</footer>
     </main>
+    </>
   );
 }
 

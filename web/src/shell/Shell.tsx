@@ -7,6 +7,7 @@ import { go, parseRoute, type Route } from "../route.ts";
 import { QueuePanel } from "../runs/QueuePanel.tsx";
 import { Runs } from "../runs/Runs.tsx";
 import { StatusBar } from "./StatusBar.tsx";
+import { Navigation } from "./Navigation.tsx";
 
 const currentRoute = (): Route => {
   const route = parseRoute(location.hash, lastResult.id);
@@ -53,35 +54,21 @@ export function Shell() {
 
   const list = runs.value?.runs;
   const active = list?.filter((run) => run.state === "waiting" || run.state === "held" || run.state === "running").length;
-  const current = (view: Route["view"]) => (route.view === view ? "page" : "false");
 
   return (
     <>
-      <nav id="workspace-nav" aria-label="Research workspace">
-        <a class="workspace-brand" href="#/build">
-          Stock Backtest<small>Strategy research</small>
-        </a>
-        <button type="button" aria-current={current("build")} onClick={() => go({ view: "build" })}>
-          Build strategy
-        </button>
-        <button type="button" aria-current={current("runs")} onClick={() => go({ view: "runs" })}>
-          Runs & saved <span id="workspace-queue-count">{active ?? ""}</span>
-        </button>
-        <button type="button" aria-current={current("review")} onClick={() => go({ view: "review", id: lastResult.id })}>
-          Result review
-        </button>
-        <a href="data.html">Data & preparation ↗</a>
-      </nav>
+      <a class="skip-link" href="#research-main" onClick={(event) => { event.preventDefault(); document.getElementById("research-main")?.focus(); }}>Skip to workspace</a>
+      <Navigation active={route.view} queued={active} result={lastResult.id} />
       <StatusBar runs={runs} onOpenRuns={() => go({ view: "runs" })} onOpenTray={() => setTrayOpen(true)} />
       <dialog id="workspace-queue-tray" aria-labelledby="queue-heading" ref={tray} onClose={() => setTrayOpen(false)}>
-        <button type="button" id="workspace-queue-close" class="workspace-tray-close" onClick={() => setTrayOpen(false)}>
+        <button type="button" id="workspace-queue-close" class="workspace-tray-close" onClick={() => tray.current?.close()}>
           Close queue
         </button>
         <div id="workspace-queue-content">{trayOpen && <QueuePanel />}</div>
       </dialog>
-      <main>
+      <main id="research-main" tabindex={-1}>
         <header>
-          <span class="eyebrow">Stock Backtest / Research results</span>
+          <span class="eyebrow">Research / {route.view === "build" ? "Strategy workbench" : route.view === "runs" ? "Runs & saved" : "Result review"}</span>
           <span class="pill">{pill}</span>
         </header>
         <Build visible={route.view === "build"} setPill={setPill} />

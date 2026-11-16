@@ -12,6 +12,7 @@ import { Dates } from "./Dates.tsx";
 import { Latest, type Screen } from "./Latest.tsx";
 import { changeDraft, placeDefaultStart, update, useBuildState } from "./state.ts";
 import { Steps } from "./Steps.tsx";
+import { SelectionLens } from "./SelectionLens.tsx";
 
 export { editHeld, heldEditOpen, OPEN_EDIT, tune } from "./state.ts";
 
@@ -178,7 +179,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
 
   return (
     <section id="workspace-builder" hidden={!visible}>
-      <div class="mode-switch" role="group" aria-label="Screening view">
+      <div class="studio-heading"><div><span class="eyebrow">A clearer view of value</span><h1>Build your conviction.</h1><p>Shape your universe. Find the value. Put it to the test.</p></div></div>
+      <div class="mode-switch" role="group" aria-label="Screening view" style={{ "--mode": latest ? 0 : 1 }}>
         <button id="mode-latest" type="button" aria-pressed={latest ? "true" : "false"} onClick={() => mode("latest")}>
           Latest stock picks
         </button>{" "}
@@ -186,7 +188,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
           Historical backtest
         </button>
       </div>
-      <section class="panel" aria-labelledby="strategy-heading">
+      <div class={latest ? "builder-layout" : ""}>
+      <section class="panel strategy-panel" aria-labelledby="strategy-heading">
         <form
           id="strategy-form"
           ref={form}
@@ -213,8 +216,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
               >
                 Reset strategy
               </button>
-              <button type="submit" id="run-screen" class="primary" hidden={!latest} disabled={screening}>
-                Screen latest
+              <button type="submit" id="run-screen" class="primary" hidden={!latest} disabled={screening} aria-busy={screening}>
+                {screening ? "Screening…" : "Screen latest"}
               </button>
               <span id="queue-controls" hidden={latest}>
                 <input
@@ -235,7 +238,7 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
                     void add();
                   }}
                 />
-                <button type="button" id="queue-add" class="primary" disabled={busy} onClick={() => void add()}>
+                <button type="button" id="queue-add" class="primary" disabled={busy} aria-busy={busy} onClick={() => void add()}>
                   {held ? "Save changes" : "Add to queue"}
                 </button>
                 <button type="button" id="queue-cancel-edit" hidden={!held} disabled={busy} onClick={() => void cancel()}>
@@ -292,6 +295,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
           </p>
         </form>
       </section>
+      {latest && <SelectionLens screen={screen} stale={stale} screening={screening}/>}
+      </div>
       <p id="results-state" class={"screen-message" + (stale || missing ? " warning" : "")} role="status" aria-live="polite" hidden={!latest}>
         {stale
           ? "Settings changed — displayed results do not match the current settings. Select Screen latest to update them. Downloads still use the displayed results."

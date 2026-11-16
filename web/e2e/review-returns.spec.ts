@@ -75,8 +75,8 @@ test("a holding's Details give its fields and the step trail of the holdings rou
   const settings = settingsOf(fixed);
   for (const [i, holding] of reply.holdings.slice(0, 6).entries()) {
     const row = page.locator("#schedule-stock-body tr").nth(i);
-    await row.locator("summary").click();
-    const details = row.locator(".holding-details");
+    await row.getByRole("button", { name: `Details for ${holding.symbol}` }).click();
+    const details = page.getByRole("dialog", { name: `${holding.symbol} holding details` });
     await expect(details).toContainText(holding.exchange);
     await expect(details).toContainText(holding.status);
     const trails = trailOf(settings, holding, reply.steps.filter((step) => step.rank === holding.rank));
@@ -90,6 +90,7 @@ test("a holding's Details give its fields and the step trail of the holdings rou
     const rank = reply.steps.find((step) => step.rank === holding.rank && step.step_rank !== null)!;
     const display = settings.steps[rank.sleeve - 1]![rank.step - 1]!.display;
     await expect(details).toContainText(format(rank.value, display) + " · rank " + rank.step_rank);
+    await details.getByRole("button", { name: "Close holding details" }).click();
   }
   // The ranking value column is the last rank step's value of the holding's first sleeve, in its display.
   const first = reply.holdings[0]!;

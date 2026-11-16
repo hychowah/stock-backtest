@@ -6,7 +6,7 @@ import type { RunRow } from "../api/RunRow.ts";
 import type { StepRow } from "../api/StepRow.ts";
 import { Pie, type Slice } from "../charts/Pie.tsx";
 import { ScrollTable } from "../common/ScrollTable.tsx";
-import { StepTrail } from "../common/StepTrail.tsx";
+import { HoldingDetails } from "../common/HoldingDetails.tsx";
 import { type Ranking, rankingOf, settingsOf, trailOf } from "../describe.ts";
 import { type Display, format, percent, points, rounded } from "../format.ts";
 import type { Read } from "../read.ts";
@@ -14,7 +14,7 @@ import { useSelection } from "./selection.ts";
 
 /** The holdings of one period of the chosen trial, as the shared selection
  *  has it: a choice of the period, the contribution pies of the period, and a
- *  row for each holding with its Details and step trail. A sector in the
+ *  row for each holding with its detail panel and step trail. A sector in the
  *  selection limits the rows to that sector; the ranks, weights and
  *  contributions stay those of the whole period. `holdings` is the read of
  *  that one period's holdings. */
@@ -108,18 +108,8 @@ function Holding({ run, holding, steps, display }: { run: RunRow; holding: Joine
       <td>{percent(holding.return)}</td>
       <td>{rounded(holding.contribution)} pp</td>
       <td>
-        <details class="holding-details">
-          <summary>Details</summary>
-          <dl>
-            {details.map(([key, value]) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <StepTrail trails={trailOf(settingsOf(run), holding, steps)} />
-        </details>
+        <HoldingDetails symbol={holding.symbol} name={holding.name} sector={holding.sector}
+          fields={details} trails={trailOf(settingsOf(run), holding, steps)}/>
       </td>
     </tr>
   );
