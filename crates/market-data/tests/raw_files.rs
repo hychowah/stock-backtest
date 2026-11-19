@@ -128,6 +128,8 @@ fn a_new_history_is_saved_even_when_empty() {
     history.apply(vec![window]);
     assert!(history.save().unwrap());
     assert_eq!(text(&file.path(&raw)), r#"{"div": []}"#);
+    assert!(history.exists());
+    assert!(!history.save().unwrap());
 }
 
 #[test]

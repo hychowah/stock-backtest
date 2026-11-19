@@ -7,6 +7,7 @@ use super::pyjson::Object;
 use crate::{Day, Error, Market};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 /// Which history file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,14 +67,12 @@ pub struct Window {
 pub struct History {
     path: PathBuf,
     field: &'static str,
-    /// Whether the rows are under `div` (`px/`).
-    stock: bool,
-    /// The saved value: for `px/` the object holding `div`, else the row
-    /// list; `None` when there is no file.
-    saved: Option<PyJson>,
-    /// The usable saved rows by day; of rows of one day the last.
-    loaded: BTreeMap<Day, PyJson>,
-    rows: BTreeMap<Day, PyJson>,
+    /// For stock prices, keep the other fields and the position of `div`.
+    wrapper: Option<Object>,
+    exists: bool,
+    /// The saved and working maps share unchanged rows until a window replaces them.
+    loaded: BTreeMap<Day, Arc<PyJson>>,
+    rows: BTreeMap<Day, Arc<PyJson>>,
 }
 
 impl History {
@@ -81,37 +80,49 @@ impl History {
     /// file cannot be read, is not JSON that [`PyJson`] reads, its rows are
     /// not a list of objects, or it has rows but none usable.
     pub fn load(raw: &Raw, file: &HistoryFile) -> Result<History, ItemError> {
-        let path = file.path(raw);
-        let field = file.field();
-        let bytes = read_file(&path).map_err(|e| ItemError::new(format!("cannot read the file: {e}"), &path))?;
-        let stock = matches!(file, HistoryFile::Prices(_));
-        let mut history = History { path, field, stock, saved: None, loaded: BTreeMap::new(), rows: BTreeMap::new() };
+        let mut history = Self::missing(raw, file);
+        let bytes = read_file(&history.path).map_err(|e| ItemError::new(format!("cannot read the file: {e}"), &history.path))?;
         let Some(bytes) = bytes else { return Ok(history) };
         let saved = PyJson::parse(&bytes).map_err(|e| ItemError::new(format!("the saved file is not JSON: {e}"), &history.path))?;
-        let rows = if stock { saved.get("div").and_then(PyJson::as_list) } else { saved.as_list() };
         let invalid = || ItemError::new("the saved file is not a valid history", &history.path);
-        let rows = rows.ok_or_else(invalid)?;
-        if !rows.iter().all(|row| row.as_object().is_some()) {
-            return Err(invalid());
-        }
+        let payload = if history.wrapper.is_some() {
+            let PyJson::Object(mut object) = saved else { return Err(invalid()) };
+            let div = object.get_mut("div").ok_or_else(invalid)?;
+            let payload = std::mem::replace(div, PyJson::Null);
+            history.wrapper = Some(object);
+            payload
+        } else {
+            saved
+        };
+        let PyJson::List(rows) = payload else { return Err(invalid()) };
+        let had_rows = !rows.is_empty();
         for row in rows {
-            if let Some(day) = history.usable(row) {
-                history.loaded.insert(day, row.clone());
+            if row.as_object().is_none() {
+                return Err(invalid());
+            }
+            if let Some(day) = history.usable(&row) {
+                history.loaded.insert(day, Arc::new(row));
             }
         }
-        if !rows.is_empty() && history.loaded.is_empty() {
+        if had_rows && history.loaded.is_empty() {
             return Err(invalid());
         }
         history.rows = history.loaded.clone();
-        history.saved = Some(saved);
+        history.exists = true;
         Ok(history)
     }
 
     /// A history as if its file were missing, for a saved file that
     /// [`load`](Self::load) refuses: asked whole, its reply replaces the file.
     pub fn missing(raw: &Raw, file: &HistoryFile) -> History {
-        let stock = matches!(file, HistoryFile::Prices(_));
-        History { path: file.path(raw), field: file.field(), stock, saved: None, loaded: BTreeMap::new(), rows: BTreeMap::new() }
+        History {
+            path: file.path(raw),
+            field: file.field(),
+            wrapper: matches!(file, HistoryFile::Prices(_)).then(Object::new),
+            exists: false,
+            loaded: BTreeMap::new(),
+            rows: BTreeMap::new(),
+        }
     }
 
     /// The row's day when the row is usable.
@@ -123,7 +134,7 @@ impl History {
 
     /// Whether the file exists.
     pub fn exists(&self) -> bool {
-        self.saved.is_some()
+        self.exists
     }
 
     /// Whether the history has no usable row.
@@ -218,7 +229,7 @@ impl History {
             for day in &window.skipped {
                 self.rows.remove(day);
             }
-            self.rows.extend(window.rows);
+            self.rows.extend(window.rows.into_iter().map(|(day, row)| (day, Arc::new(row))));
         }
     }
 
@@ -226,24 +237,19 @@ impl History {
     /// (Python's equality), and says whether it did. The file holds the
     /// rows newest first; `px/` keeps its other keys, `div` in its place.
     pub fn save(&mut self) -> Result<bool, Error> {
-        if self.saved.is_some() && self.rows == self.loaded {
+        if self.exists && self.rows == self.loaded {
             return Ok(false);
         }
-        let rows = PyJson::List(self.rows.values().rev().cloned().collect());
-        let value = match self.saved.take() {
-            Some(PyJson::Object(mut object)) => {
+        let rows = PyJson::List(self.rows.values().rev().map(|row| row.as_ref().clone()).collect());
+        let value = match self.wrapper.clone() {
+            Some(mut object) => {
                 object.insert("div", rows);
                 PyJson::Object(object)
             }
-            None if self.stock => {
-                let mut object = Object::new();
-                object.insert("div", rows);
-                PyJson::Object(object)
-            }
-            _ => rows,
+            None => rows,
         };
         replace(&self.path, value.to_text().as_bytes())?;
-        self.saved = Some(value);
+        self.exists = true;
         self.loaded = self.rows.clone();
         Ok(true)
     }

@@ -109,10 +109,14 @@ impl Object {
         self.0.iter().find(|(k, _)| k == key).map(|(_, v)| v)
     }
 
+    pub(super) fn get_mut(&mut self, key: &str) -> Option<&mut PyJson> {
+        self.0.iter_mut().find(|(k, _)| k == key).map(|(_, v)| v)
+    }
+
     /// Python's `d[key] = value`: an existing key keeps its place.
     pub fn insert(&mut self, key: &str, value: PyJson) {
-        match self.0.iter_mut().find(|(k, _)| k == key) {
-            Some((_, v)) => *v = value,
+        match self.get_mut(key) {
+            Some(v) => *v = value,
             None => self.0.push((key.to_string(), value)),
         }
     }

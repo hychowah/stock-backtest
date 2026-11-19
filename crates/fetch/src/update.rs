@@ -324,7 +324,8 @@ fn parallel<T: Sync, R: Send>(
     mut write: impl FnMut(&T, R) -> Result<(), Error>,
 ) -> Result<(), Error> {
     let next = AtomicUsize::new(0);
-    let (sender, receiver) = mpsc::channel();
+    // A slow writer must not leave a market's worth of parsed histories queued.
+    let (sender, receiver) = mpsc::sync_channel(2);
     std::thread::scope(|scope| {
         for _ in 0..IN_FLIGHT.min(items.len()) {
             let (sender, next, fetch) = (sender.clone(), &next, &fetch);
