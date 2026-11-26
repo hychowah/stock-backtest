@@ -313,11 +313,17 @@ impl ResultFile {
     /// about one trial reads only its rows. Refused, with the place `trial`,
     /// when the result has no such trial.
     pub fn only(self, trial: u32) -> Result<ResultFile, Error> {
-        let count = self.rows("SELECT count(*) FROM trials", [], |row| row.get::<_, u32>(0))?[0];
-        if !(1..=count).contains(&trial) {
-            return Err(Error::new(format!("the result has {count} trials"), "trial"));
-        }
+        self.trial_length(trial)?;
         Ok(ResultFile { trials: (trial, trial), ..self })
+    }
+
+    fn trial_length(&self, trial: u32) -> Result<u32, Error> {
+        let counts = self.rows("SELECT periods FROM trials WHERE trial = ?", [trial], |row| row.get::<_, u32>(0))?;
+        if let Some(&count) = counts.first() {
+            return Ok(count);
+        }
+        let count = self.rows("SELECT count(*) FROM trials", [], |row| row.get::<_, u32>(0))?[0];
+        Err(Error::new(format!("the result has {count} trials"), "trial"))
     }
 
     /// The run's strategy, read back from its canonical form, and its
@@ -367,7 +373,66 @@ impl ResultFile {
     }
 
     pub fn periods(&self) -> Result<Vec<PeriodRow>, Error> {
-        self.rows("SELECT * FROM periods WHERE trial BETWEEN ? AND ? ORDER BY trial, period", self.range(), |row| {
+        self.all_periods().periods()
+    }
+
+    pub fn steps(&self) -> Result<Vec<StepRow>, Error> {
+        self.all_periods().steps()
+    }
+
+    pub(crate) fn all_periods(&self) -> ResultPeriods<'_> {
+        ResultPeriods { file: self, bounds: [self.trials.0, 1, self.trials.1, u32::MAX] }
+    }
+
+    /// The periods of one trial for a holdings request, preserving the
+    /// distinction between a period with no holdings and a missing period.
+    pub(crate) fn trial_periods(&self, trial: u32, period: Option<u32>) -> Result<ResultPeriods<'_>, Error> {
+        if !(self.trials.0..=self.trials.1).contains(&trial) {
+            return Err(Error::new(format!("trial {trial} is outside the selected trials"), "trial"));
+        }
+        let count = self.trial_length(trial)?;
+        let (first, last) = match period {
+            Some(p) if !(1..=count).contains(&p) => return Err(Error::new(format!("trial {trial} has {count} periods"), "period")),
+            Some(p) => (p, p),
+            None => (1, count),
+        };
+        Ok(ResultPeriods { file: self, bounds: [trial, first, trial, last] })
+    }
+
+    pub(crate) fn curve(&self) -> Result<Vec<CurveRow>, Error> {
+        self.rows("SELECT * FROM curve WHERE trial BETWEEN ? AND ? ORDER BY trial, period, day", self.range(), |row| {
+            Ok(CurveRow {
+                trial: row.get("trial")?,
+                period: row.get("period")?,
+                day: row.get::<_, IsoDay>("day")?.0,
+                portfolio: row.get("portfolio")?,
+                spy: row.get("spy")?,
+            })
+        })
+    }
+
+    /// The parameters of a reader's `trial BETWEEN ? AND ?`.
+    fn range(&self) -> [u32; 2] {
+        [self.trials.0, self.trials.1]
+    }
+
+    fn rows<T>(&self, sql: &str, params: impl Params, read: impl FnMut(&Row<'_>) -> rusqlite::Result<T>) -> Result<Vec<T>, Error> {
+        let fail = |e: rusqlite::Error| Error::new(format!("cannot read the result file: {e}"), self.db.path().unwrap_or_default());
+        let mut statement = self.db.prepare(sql).map_err(fail)?;
+        let rows = statement.query_map(params, read).map_err(fail)?;
+        rows.collect::<rusqlite::Result<Vec<T>>>().map_err(fail)
+    }
+}
+
+/// Rows keyed by (trial, period), within inclusive primary-key bounds.
+pub(crate) struct ResultPeriods<'a> {
+    pub(crate) file: &'a ResultFile,
+    bounds: [u32; 4],
+}
+
+impl ResultPeriods<'_> {
+    pub(crate) fn periods(&self) -> Result<Vec<PeriodRow>, Error> {
+        self.file.rows("SELECT * FROM periods WHERE (trial, period) BETWEEN (?, ?) AND (?, ?) ORDER BY trial, period", self.bounds, |row| {
             Ok(PeriodRow {
                 trial: row.get("trial")?,
                 period: row.get("period")?,
@@ -381,7 +446,7 @@ impl ResultFile {
     }
 
     pub(crate) fn holdings(&self) -> Result<Vec<HoldingRow>, Error> {
-        self.rows("SELECT * FROM holdings WHERE trial BETWEEN ? AND ? ORDER BY trial, period, rank", self.range(), |row| {
+        self.file.rows("SELECT * FROM holdings WHERE (trial, period) BETWEEN (?, ?) AND (?, ?) ORDER BY trial, period, rank", self.bounds, |row| {
             Ok(HoldingRow {
                 trial: row.get("trial")?,
                 period: row.get("period")?,
@@ -408,8 +473,8 @@ impl ResultFile {
         })
     }
 
-    pub fn steps(&self) -> Result<Vec<StepRow>, Error> {
-        self.rows("SELECT * FROM steps WHERE trial BETWEEN ? AND ? ORDER BY trial, period, rank, sleeve, step", self.range(), |row| {
+    pub(crate) fn steps(&self) -> Result<Vec<StepRow>, Error> {
+        self.file.rows("SELECT * FROM steps WHERE (trial, period) BETWEEN (?, ?) AND (?, ?) ORDER BY trial, period, rank, sleeve, step", self.bounds, |row| {
             Ok(StepRow {
                 trial: row.get("trial")?,
                 period: row.get("period")?,
@@ -420,30 +485,6 @@ impl ResultFile {
                 step_rank: row.get("step_rank")?,
             })
         })
-    }
-
-    pub(crate) fn curve(&self) -> Result<Vec<CurveRow>, Error> {
-        self.rows("SELECT * FROM curve WHERE trial BETWEEN ? AND ? ORDER BY trial, period, day", self.range(), |row| {
-            Ok(CurveRow {
-                trial: row.get("trial")?,
-                period: row.get("period")?,
-                day: row.get::<_, IsoDay>("day")?.0,
-                portfolio: row.get("portfolio")?,
-                spy: row.get("spy")?,
-            })
-        })
-    }
-
-    /// The parameters of a reader's `trial BETWEEN ? AND ?`.
-    fn range(&self) -> [u32; 2] {
-        [self.trials.0, self.trials.1]
-    }
-
-    fn rows<T>(&self, sql: &str, params: impl Params, read: impl FnMut(&Row<'_>) -> rusqlite::Result<T>) -> Result<Vec<T>, Error> {
-        let fail = |e: rusqlite::Error| Error::new(format!("cannot read the result file: {e}"), self.db.path().unwrap_or_default());
-        let mut statement = self.db.prepare(sql).map_err(fail)?;
-        let rows = statement.query_map(params, read).map_err(fail)?;
-        rows.collect::<rusqlite::Result<Vec<T>>>().map_err(fail)
     }
 }
 

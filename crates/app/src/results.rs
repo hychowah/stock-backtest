@@ -16,9 +16,10 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Query, State};
 use axum::routing::get;
 use axum::{Json, Router};
-use engine::results::{PeriodRow, ResultFile, StepRow, TrialRow};
+pub use engine::views::HoldingsReply;
+use engine::results::{PeriodRow, ResultFile, TrialRow};
 use engine::views::{
-    self, Attribution, BandRow, ExploreReply, GrowthRow, JoinedHolding, SectorShare, SectorSpread, SectorWeight, Selection,
+    self, Attribution, BandRow, ExploreReply, GrowthRow, SectorShare, SectorSpread, SectorWeight, Selection,
     StatisticRow, TrialCash,
 };
 use market_data::Error;
@@ -43,16 +44,6 @@ pub(crate) fn routes() -> Router<App> {
 pub struct TrialsReply {
     pub statistics: Vec<StatisticRow>,
     pub trials: Vec<TrialRow>,
-}
-
-/// The holdings of one trial, or of one period of it, with their step rows.
-#[derive(Debug, Serialize, TS)]
-#[ts(export)]
-pub struct HoldingsReply {
-    /// The names of the holdings' `source:` fields, in the strategy's order.
-    pub sources: Vec<String>,
-    pub holdings: Vec<JoinedHolding>,
-    pub steps: Vec<StepRow>,
 }
 
 /// The band over the trials, or one trial's growth.
@@ -96,20 +87,7 @@ async fn periods(State(app): State<App>, Id(id): Id, query: Values) -> Reply<Vec
 async fn holdings(State(app): State<App>, Id(id): Id, query: Values) -> Reply<HoldingsReply> {
     let Query(query) = query?;
     let (trial, period) = (number(&query, "trial")?, optional(&query, "period")?);
-    read(app, id, Some(trial), move |file| {
-        let periods = file.periods()?.len() as u32;
-        if period.is_some_and(|p| p > periods) {
-            return Err(Error::new(format!("trial {trial} has {periods} periods"), "period"));
-        }
-        let chosen = |p: u32| period.is_none_or(|n| n == p);
-        let (sources, holdings) = views::holdings(&file)?;
-        Ok(HoldingsReply {
-            sources,
-            holdings: holdings.into_iter().filter(|h| chosen(h.row.period)).collect(),
-            steps: file.steps()?.into_iter().filter(|s| chosen(s.period)).collect(),
-        })
-    })
-    .await
+    read(app, id, None, move |file| views::trial_holdings(&file, trial, period)).await
 }
 
 async fn curve(State(app): State<App>, Id(id): Id, query: Values) -> Reply<CurveReply> {

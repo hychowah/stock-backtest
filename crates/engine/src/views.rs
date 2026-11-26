@@ -23,7 +23,7 @@
 //!   of each numeric source of its step trail.
 
 use crate::portfolio;
-use crate::results::{CurveRow, HoldingRow, PeriodRow, ResultFile, TrialRow};
+use crate::results::{CurveRow, HoldingRow, PeriodRow, ResultFile, ResultPeriods, StepRow, TrialRow};
 use crate::statistics::{self, Distribution, Statistics, Summary};
 use crate::strategy::Source;
 use crate::Error;
@@ -268,7 +268,7 @@ pub fn sector_weights(file: &ResultFile) -> Result<Vec<SectorWeight>, Error> {
 /// the weight of each sector held in that period or an earlier one of its
 /// trial.
 fn weigh(file: &ResultFile, mut each: impl FnMut(u32, &str, u32, f64)) -> Result<Vec<Vec<SectorShare>>, Error> {
-    let (periods, holdings) = (file.periods()?, file.holdings()?);
+    let (periods, holdings) = (file.periods()?, file.all_periods().holdings()?);
     let books = by_period(&periods, &holdings, |h: &HoldingRow| (h.trial, h.period));
     let mut out = Vec::new();
     let mut at = 0;
@@ -411,7 +411,7 @@ impl From<Attribution> for ContributionRow {
 
 /// Each period's attribution, in key order.
 pub fn contributions(file: &ResultFile) -> Result<Vec<Attribution>, Error> {
-    let (periods, holdings) = (file.periods()?, file.holdings()?);
+    let (periods, holdings) = (file.periods()?, file.all_periods().holdings()?);
     let books = by_period(&periods, &holdings, |h: &HoldingRow| (h.trial, h.period));
     Ok(periods.iter().zip(books).map(|(p, held)| analyze(p, held)).collect())
 }
@@ -572,7 +572,7 @@ pub fn explore(file: &ResultFile, selection: &Selection) -> Result<ExploreReply,
         }
     }
     let (strategy, schedule) = file.run()?;
-    let (trials, periods, holdings) = (file.summaries()?, file.periods()?, file.holdings()?);
+    let (trials, periods, holdings) = (file.summaries()?, file.periods()?, file.all_periods().holdings()?);
     match selection.trial {
         Some(n) if n < 1 || n as usize > trials.len() => {
             return Err(Error::new(format!("the result has {} trials", trials.len()), "trial"));
@@ -736,11 +736,31 @@ impl Serialize for SourceValues {
     }
 }
 
+/// The holdings of one trial, or of one period of it, with their step rows.
+#[derive(Debug, Serialize, TS)]
+#[ts(export)]
+pub struct HoldingsReply {
+    /// The names of the holdings' `source:` fields, in the strategy's order.
+    pub sources: Vec<String>,
+    pub holdings: Vec<JoinedHolding>,
+    pub steps: Vec<StepRow>,
+}
+
+/// The holdings and step trails of one trial, optionally limited to one period.
+pub fn trial_holdings(file: &ResultFile, trial: u32, period: Option<u32>) -> Result<HoldingsReply, Error> {
+    joined_holdings(file.trial_periods(trial, period)?)
+}
+
 /// The numeric sources of the strategy's steps (every source but a field),
 /// each once, named `source:` and the source as the canonical form writes
 /// it, in the order of their first step; and every holding, in key order.
 pub fn holdings(file: &ResultFile) -> Result<(Vec<String>, Vec<JoinedHolding>), Error> {
-    let (strategy, _) = file.run()?;
+    let reply = joined_holdings(file.all_periods())?;
+    Ok((reply.sources, reply.holdings))
+}
+
+fn joined_holdings(selected: ResultPeriods<'_>) -> Result<HoldingsReply, Error> {
+    let (strategy, _) = selected.file.run()?;
     let mut sources: Vec<String> = Vec::new();
     // column[sleeve][step]: the source's position in `sources`.
     let column: Vec<Vec<Option<usize>>> = strategy
@@ -764,7 +784,7 @@ pub fn holdings(file: &ResultFile) -> Result<(Vec<String>, Vec<JoinedHolding>), 
                 .collect()
         })
         .collect();
-    let (periods, rows, steps) = (file.periods()?, file.holdings()?, file.steps()?);
+    let (periods, rows, steps) = (selected.periods()?, selected.holdings()?, selected.steps()?);
     let names: BTreeMap<(u32, u32), f64> = periods.iter().map(|p| ((p.trial, p.period), f64::from(p.names))).collect();
     let mut out = Vec::with_capacity(rows.len());
     let mut at = 0;
@@ -781,5 +801,5 @@ pub fn holdings(file: &ResultFile) -> Result<(Vec<String>, Vec<JoinedHolding>), 
         let sources = SourceValues(sources.iter().cloned().zip(values).collect());
         out.push(JoinedHolding { weight: 1.0 / n, contribution: row.return_value / n * 100.0, sources, row });
     }
-    Ok((sources, out))
+    Ok(HoldingsReply { sources, holdings: out, steps })
 }

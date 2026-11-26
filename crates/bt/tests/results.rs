@@ -71,8 +71,13 @@ fn the_read_routes_answer_the_exported_rows_and_the_commands_replies() {
     assert_eq!(each("periods", None), rows(&tables, "periods"));
     assert_eq!(each("holdings", Some("holdings")), rows(&holdings, "holdings"));
     assert_eq!(each("holdings", Some("steps")), rows(&tables, "steps"));
-    let period: Vec<Value> = rows(&holdings, "holdings").into_iter().filter(|h| h["trial"] == 2 && h["period"] == 3).collect();
-    assert_eq!(api("holdings?trial=2&period=3")["holdings"].as_array().unwrap(), &period);
+    let whole = api("holdings?trial=2");
+    let selected = api("holdings?trial=2&period=3");
+    for field in ["holdings", "steps"] {
+        let period: Vec<&Value> = whole[field].as_array().unwrap().iter().filter(|row| row["period"] == 3).collect();
+        assert_eq!(selected[field], json!(period), "{field}");
+    }
+    assert_eq!(selected["sources"], whole["sources"]);
     assert_eq!(api("holdings?trial=1")["sources"], json!(["source:EBITDA yield", "source:Dividend yield", "source:P/E 5-year average"]));
     assert_eq!(api("curve")["band"].as_array().unwrap(), &rows(&tables, "band"));
     assert_eq!(each("curve", Some("growth")), rows(&tables, "growth"));
@@ -224,6 +229,11 @@ fn each_trials_cash_is_the_share_of_its_periods_that_hold_no_stock() {
     // Trial 2 of this schedule holds no stock in one of its four periods.
     let schedule = ["--market", "jp", "--start", "2021-07-01", "--end", "2023-06-28", "--every", "6m", "--trials", "3", "--seed", "6"];
     let server = served(dir.path(), "jp-built-ins-months", &schedule);
+    let periods = server.get("/api/runs/1/periods?trial=2");
+    let empty = periods.as_array().unwrap().iter().find(|p| p["names"] == 0).unwrap();
+    let holdings = server.get(&format!("/api/runs/1/holdings?trial=2&period={}", empty["period"]));
+    let whole = server.get("/api/runs/1/holdings?trial=2");
+    assert_eq!(holdings, json!({"holdings": [], "steps": [], "sources": whole["sources"]}));
     let (sectors, trials) = (server.get("/api/runs/1/sectors"), server.get("/api/runs/1/trials"));
     let expected: Vec<Value> = trials["trials"]
         .as_array()
