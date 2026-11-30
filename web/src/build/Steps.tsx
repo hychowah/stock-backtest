@@ -25,6 +25,7 @@ import { openEditor } from "../formula/Editor.tsx";
 import { useRead } from "../read.ts";
 import { describeSource, displayName, type Known, sourceGroups, textChoices } from "../sources.ts";
 import { requestVariables } from "../variables.ts";
+import { type Handle, useRowDrag } from "./drag.ts";
 import { Picker } from "./Picker.tsx";
 import { changeDraft, changeDrafts } from "./state.ts";
 
@@ -42,8 +43,9 @@ type Kind = "filter" | "rank";
  *  first shows as a "New filter" or "New rank" row that asks for its source;
  *  it joins the draft once a source is chosen. When steps move, each row
  *  slides from its old place to its new one, and the moved row lifts and
- *  settles with a short tint; a new row fades in. A page that asks for
- *  reduced motion gets no animation. */
+ *  settles with a short tint; a new row fades in. A step's numbered handle
+ *  drags it to another place. A page that asks for reduced motion gets no
+ *  animation. */
 export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
   draft: Draft;
   sleeve: number;
@@ -55,7 +57,7 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
 }) {
   const [pending, setPending] = useState<Kind | null>(null);
   const list = useRef<HTMLOListElement>(null);
-  const slide = useRef<{ before: Map<string, number>; moved: string | null } | null>(null);
+  const slide = useRef<{ before: Map<string, number>; moved: string | null; dragged: string | null } | null>(null);
   const focus = useRef<string | null>(null);
   const steps = draft.sleeves[sleeve]?.steps ?? [];
   const known: Known = { own: draft.variables, library: library ?? [], catalog };
@@ -66,16 +68,21 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
   useLayoutEffect(() => {
     const motion = slide.current;
     slide.current = null;
-    if (motion && list.current) animate(list.current, motion.before, motion.moved);
+    if (motion && list.current) animate(list.current, motion.before, motion.moved, motion.dragged);
     if (focus.current) document.getElementById(focus.current)?.focus();
     focus.current = null;
   });
 
-  /** Notes where each row is before a change, so the rows can slide. */
-  const before = (moved: string | null) => {
+  /** Notes where each row is before a change, so the rows can slide; a
+   *  dragged row follows the pointer instead. */
+  const before = (moved: string | null, dragged: string | null = null) => {
     const rows = [...(list.current?.querySelectorAll<HTMLElement>("[data-row]") ?? [])];
-    slide.current = { before: new Map(rows.map((row) => [row.dataset.row!, row.getBoundingClientRect().top])), moved };
+    slide.current = { before: new Map(rows.map((row) => [row.dataset.row!, row.getBoundingClientRect().top])), moved, dragged };
   };
+  const drag = useRowDrag(list, (id, to) => {
+    before(null, id);
+    changeDraft((current) => moveStep(current, sleeve, Number(id), to));
+  });
   const isText = (name: string) => textChoices(name, catalog) !== null;
 
   const choose = (kind: Kind, name: string) => {
@@ -92,11 +99,11 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
   };
   const move = (step: Step, offset: -1 | 1) => {
     before(String(step.id));
-    const at = steps.indexOf(step) + offset;
-    const edge = at === 0 ? "up" : at === steps.length - 1 ? "down" : null;
+    const to = steps.indexOf(step) + offset;
+    const edge = to === 0 ? "up" : to === steps.length - 1 ? "down" : null;
     const direction = offset < 0 ? "up" : "down";
     focus.current = `step-${edge === direction ? (direction === "up" ? "down" : "up") : direction}-${step.id}`;
-    changeDraft((current) => moveStep(current, sleeve, step.id, offset));
+    changeDraft((current) => moveStep(current, sleeve, step.id, to));
   };
   const remove = (step: Step) => {
     before(null);
@@ -134,7 +141,7 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
       <div class="toolbar">
         <div class="section-heading">
           <h3 id="strategy-steps-title">Steps</h3>
-          <p class="hint">Steps run in order. A Filter keeps the stocks that pass. A Rank orders them and keeps its rank range.</p>
+          <p class="hint">Steps run in order; drag a step by its number to move it. A Filter keeps the stocks that pass. A Rank orders them and keeps its rank range.</p>
         </div>
         <div class="strategy-step-actions">
           <button type="button" id="add-filter" onClick={() => open("filter")}>
@@ -211,6 +218,8 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
             onRanks={(key) => changeDraft((current) => commitRanks(current, sleeve, step.id, key))}
             onMove={(offset) => move(step, offset)}
             onRemove={() => remove(step)}
+            handle={drag.handle(String(step.id))}
+            dragged={drag.dragged === String(step.id)}
           />
         ))}
         {pending && (
@@ -263,10 +272,11 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
 
 type Edit = Parameters<typeof editStep>[3];
 
-/** One step: its name, source picker, comparison or order, and value or
- *  ranks, then Edit formula (for a variable or formula text), Move up, Move
- *  down and Remove. */
-function StepRow({ step, number, last, known, loaded, groups, note, onSource, onFormula, onEdit, onRanks, onMove, onRemove }: {
+/** One step: its numbered handle, source picker, comparison or order, and
+ *  value or ranks, then Edit formula (for a variable or formula text), Move
+ *  up, Move down and Remove. The handle reads "Step 1 · Filter" to a screen
+ *  reader and shows the number in a badge. */
+function StepRow({ step, number, last, known, loaded, groups, note, onSource, onFormula, onEdit, onRanks, onMove, onRemove, handle, dragged }: {
   step: Step;
   number: number;
   last: boolean;
@@ -283,9 +293,13 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
   onRanks: (key: "from" | "to") => void;
   onMove: (offset: -1 | 1) => void;
   onRemove: () => void;
+  /** The pointer handlers that drag the row. */
+  handle: Handle;
+  dragged: boolean;
 }) {
   const key = step.id;
-  const name = `Step ${number} · ${isRank(step) ? "Rank" : "Filter"}`;
+  const kind = isRank(step) ? "Rank" : "Filter";
+  const name = `Step ${number} · ${kind}`;
   const source = sourceOf(step);
   const edited = editedSource(source, known, loaded);
   // A number filter on formula text shows the display its threshold is read
@@ -379,8 +393,13 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
     </button>
   );
   return (
-    <li class={`condition-row step-${isRank(step) ? "rank" : "filter"}`} data-row={key}>
-      <span class="step-name">{name}</span>
+    <li class={`condition-row step-${isRank(step) ? "rank" : "filter"}${dragged ? " step-dragged" : ""}`} data-row={key}>
+      <span class="step-name step-handle" title="Drag to move this step" {...handle}>
+        <span class="step-hide">Step </span>
+        <span class="step-number">{number}</span>
+        <span class="step-hide"> · </span>
+        {kind}
+      </span>
       <Picker
         id={String(key)}
         kind={isRank(step) ? "rank" : "filter"}
@@ -405,12 +424,14 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
 
 /** Slides each row from where it was (`before`, by row) to where it is. The
  *  moved row lifts, slides and settles with a tint; a chosen source slides
- *  from the New row to its step; a row that was not there fades in. */
-function animate(list: HTMLElement, before: Map<string, number>, moved: string | null): void {
+ *  from the New row to its step; a row that was not there fades in. The
+ *  dragged row follows the pointer instead. */
+function animate(list: HTMLElement, before: Map<string, number>, moved: string | null, dragged: string | null): void {
   const rows = [...list.querySelectorAll<HTMLElement>("[data-row]")];
   if (!before.size || !rows.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const row of rows) {
     const id = row.dataset.row!;
+    if (id === dragged) continue;
     const start = before.get(id) ?? before.get("new");
     if (start === undefined) {
       row.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" });

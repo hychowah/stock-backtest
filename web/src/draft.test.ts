@@ -73,8 +73,11 @@ test("a filter's new source keeps a typed number, and text sources compare with 
 
 test("moving and removing steps keeps their ids; ranks stay in order", () => {
   const draft = defaultDraft();
-  const moved = moveStep(draft, 0, 3, -1);
+  const moved = moveStep(draft, 0, 3, 1);
   assert.deepEqual(ids(moved), [1, 3, 2]);
+  assert.deepEqual(ids(moveStep(draft, 0, 3, 0)), [3, 1, 2], "a step moves past several");
+  assert.deepEqual(ids(moveStep(draft, 0, 1, 2)), [2, 3, 1]);
+  assert.deepEqual(ids(moveStep(draft, 0, 1, 3)), [1, 2, 3], "a place outside the sleeve changes nothing");
   assert.deepEqual(ids(removeStep(moved, 0, 3)), [1, 2]);
 
   const typed = editStep(draft, 0, 3, { from: 60 });

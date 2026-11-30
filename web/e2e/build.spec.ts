@@ -177,6 +177,28 @@ test("moving a step slides the rows, and nothing moves under reduced motion", as
   expect(await animationsStarted(page)).toBe(0);
 });
 
+test("dragging a step's numbered handle moves it, and the numbers follow the order", async ({ page }) => {
+  await page.goto("/");
+  const sources = page.locator("#strategy-steps [role=combobox]");
+  await expect.poll(() => values(sources)).toEqual(["Market cap", "Enterprise value", "EBITDA yield"]);
+  await expect(page.locator("#strategy-steps .step-number")).toHaveText(["1", "2", "3"]);
+  const drag = async (from: string, to: string) => {
+    await page.locator("#strategy-steps").evaluate((list) => list.scrollIntoView({ block: "center" }));
+    const handle = (await page.locator(`[data-row="${from}"] .step-handle`).boundingBox())!;
+    const target = (await page.locator(`[data-row="${to}"]`).boundingBox())!;
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2, target.y + target.height / 2 + (target.y > handle.y ? 10 : -10), { steps: 12 });
+    await page.mouse.up();
+  };
+  await drag("3", "1");
+  await expect.poll(() => values(sources)).toEqual(["EBITDA yield", "Market cap", "Enterprise value"]);
+  await expect(page.locator("#strategy-steps .step-name")).toHaveText(["Step 1 · Rank", "Step 2 · Filter", "Step 3 · Filter"]);
+  await expect(page.locator('[data-row="3"]')).not.toHaveAttribute("style", /translate/);
+  await drag("3", "2");
+  await expect.poll(() => values(sources)).toEqual(["Market cap", "Enterprise value", "EBITDA yield"]);
+});
+
 test("a reload keeps the draft, and Reset strategy brings back the default steps", async ({ page }) => {
   await page.goto("/");
   await page.click("#mode-backtest");
