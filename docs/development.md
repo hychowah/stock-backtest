@@ -26,14 +26,18 @@ product, and [Running the program](running.md) the installed site.
 
 ## Project layout
 
+[Architecture](architecture.md) says what each crate and website folder owns
+and where new code goes.
+
 | Path | Contents |
 |---|---|
-| `crates/` | The Rust program `bt`: `numbers`, `market-data` (raw files and the prepared store), `engine` (strategies, formulas, schedules, results), `tables`, `app` (the run list and the HTTP server), `fetch` (the data update) and `bt` (the commands) |
+| `crates/` | The Rust program `bt`, as seven crates |
 | `web/` | The TypeScript website that `bt serve` serves ([web/README.md](../web/README.md)) |
 | `fixtures/` | The frozen test data ([fixtures/README.md](../fixtures/README.md)) |
 | `results/` | The frozen January study record ([results/README.md](../results/README.md)) |
 | `docs/` | The [command-line guide](command-line.md), [methodology](methodology.md), [parameter catalog](parameter-catalog.md) and [running the program](running.md) |
 | `install.sh`, `ops/` | Committed-version installation, daily maintenance and the terminal launcher |
+| `tools/` | The structure check, its limits and the pre-commit hook that runs it |
 
 ## Testing
 
@@ -52,6 +56,13 @@ home made from the fictional data, with a stand-in for the provider
 ([web/README.md](../web/README.md#browser-checks)). GitHub Actions runs all of
 these on every push, and fails when the committed API types differ from the
 ones the tests write.
+
+The pre-commit hook keeps large files from growing and checks the boundaries
+of [the architecture](architecture.md#checks). Enable it once in a new clone:
+
+```bash
+git config core.hooksPath tools/hooks
+```
 
 ## Engineering notes
 

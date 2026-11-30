@@ -1,0 +1,62 @@
+{
+  "map": "docs/architecture.md",
+  "include": [
+    "crates/**/*.rs",
+    "web/**/*.ts",
+    "web/**/*.tsx",
+    "web/**/*.css",
+    "ops/**/*.py",
+    "tests/**/*.py"
+  ],
+  "exclude": [
+    "web/src/api/**"
+  ],
+  "maxLines": 800,
+  "growth": 50,
+  "sizes": {
+    "crates/engine/src/formula.rs": 1306,
+    "crates/engine/src/strategy.rs": 814,
+    "crates/engine/src/views.rs": 805
+  },
+  "rules": [
+    {
+      "name": "calculation crates stay offline",
+      "files": [
+        "crates/numbers/Cargo.toml",
+        "crates/tables/Cargo.toml",
+        "crates/market-data/Cargo.toml",
+        "crates/engine/Cargo.toml"
+      ],
+      "forbid": "^\\s*(app|bt|fetch|ureq|reqwest|hyper|axum|tokio|tower-http)\\s*[=.]",
+      "why": "Strategy calculations and data preparation never download or serve: only crates/fetch reaches the provider and only crates/app serves HTTP.",
+      "fix": "Keep the dependency in crates/fetch, crates/app or crates/bt, and pass the data in through market-data's read interface.",
+      "allow": []
+    },
+    {
+      "name": "website requests go through client.ts",
+      "files": [
+        "web/src/*/**"
+      ],
+      "forbid": "\\bfetch\\(|\\bXMLHttpRequest\\b|\\bEventSource\\b|\\bWebSocket\\b",
+      "why": "web/src/client.ts makes every request, so each one gets the same error handling and reply types.",
+      "fix": "Call a function of web/src/client.ts, or add one there.",
+      "allow": []
+    },
+    {
+      "name": "shared website code does not import a workspace",
+      "files": [
+        "web/src/*.ts",
+        "web/src/common/**",
+        "web/src/charts/**",
+        "web/src/formula/**"
+      ],
+      "forbid": "from \"\\.\\.?/(build|review|runs|data|shell)/",
+      "why": "The plain modules of web/src/ and its common, charts and formula folders are shared by every workspace, so a workspace's rule must not be needed to load them.",
+      "fix": "Move the shared rule into a plain module of web/src/, or keep the code in the workspace that owns it.",
+      "allow": [
+        "web/src/formula.test.ts",
+        "web/src/live.ts"
+      ]
+    }
+  ]
+}
