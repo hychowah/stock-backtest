@@ -1,4 +1,8 @@
 #!/bin/sh
 # Refuses a commit that grows a large file past its recorded size or breaks a
-# boundary of docs/architecture.md.
-exec python3 tools/check_structure.py --staged
+# boundary of docs/architecture.md. A checkout that has the local records
+# check runs it too.
+python3 tools/check_structure.py --staged || exit 1
+if [ -f tests/check_records.py ]; then
+    python3 tests/check_records.py || exit 1
+fi
