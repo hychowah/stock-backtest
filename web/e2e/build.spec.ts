@@ -177,6 +177,95 @@ test("moving a step slides the rows, and nothing moves under reduced motion", as
   expect(await animationsStarted(page)).toBe(0);
 });
 
+test("dragging a step's numbered handle moves it, and the numbers follow the order", async ({ page }) => {
+  await page.goto("/");
+  const sources = page.locator("#strategy-steps [role=combobox]");
+  await expect.poll(() => values(sources)).toEqual(["Market cap", "Enterprise value", "EBITDA yield"]);
+  await expect(page.locator("#strategy-steps .step-number")).toHaveText(["1", "2", "3"]);
+  const drag = async (from: string, to: string) => {
+    await page.locator("#strategy-steps").evaluate((list) => list.scrollIntoView({ block: "center" }));
+    const handle = (await page.locator(`[data-row="${from}"] .step-handle`).boundingBox())!;
+    const target = (await page.locator(`[data-row="${to}"]`).boundingBox())!;
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + handle.width / 2, target.y + target.height / 2 + (target.y > handle.y ? 10 : -10), { steps: 12 });
+    await page.mouse.up();
+  };
+  await drag("3", "1");
+  await expect.poll(() => values(sources)).toEqual(["EBITDA yield", "Market cap", "Enterprise value"]);
+  await expect(page.locator("#strategy-steps .step-name")).toHaveText(["Step 1 · Rank", "Step 2 · Filter", "Step 3 · Filter"]);
+  await expect(page.locator('[data-row="3"]')).not.toHaveAttribute("style", /translate/);
+  await drag("3", "2");
+  await expect.poll(() => values(sources)).toEqual(["Market cap", "Enterprise value", "EBITDA yield"]);
+});
+
+test("only the pointer that grabbed a step can move or release it, even outside the list", async ({ page }) => {
+  await page.goto("/");
+  const list = page.locator("#strategy-steps");
+  await list.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const first = list.locator('[data-row="1"]');
+  const last = list.locator('[data-row="3"]');
+  const handle = first.locator(".step-handle");
+  const start = (await handle.boundingBox())!;
+  const finish = (await last.boundingBox())!;
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  const bottom = finish.y + finish.height - 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  const otherHandle = last.locator(".step-handle");
+  await otherHandle.dispatchEvent("pointermove", { pointerId: 81, pointerType: "touch", clientY: bottom });
+  await otherHandle.dispatchEvent("pointercancel", { pointerId: 81, pointerType: "touch" });
+  await expect(first).toHaveClass(/step-dragged/);
+  await expect(list.locator("[data-row]").first()).toHaveAttribute("data-row", "1");
+
+  await page.mouse.move(x, bottom);
+  await expect(list.locator("[data-row]").last()).toHaveAttribute("data-row", "1");
+  await page.mouse.move(1, y - 5);
+  await expect(list.locator("[data-row]").first()).toHaveAttribute("data-row", "1");
+  await page.mouse.up();
+  await expect(first).not.toHaveClass(/step-dragged/);
+  await expect(first).not.toHaveAttribute("style", /translate/);
+});
+
+test("touch and pen can drag the numbered handle on a narrow page", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 850 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const list = page.locator("#strategy-steps");
+  await list.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const scroll = await page.evaluate(() => scrollY);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+
+  // Both inputs take the first row to the bottom. On a narrow page the
+  // handle is near the top of a row, so keep the original grab point.
+  for (const pointer of ["touch", "pen"] as const) {
+    const first = list.locator("[data-row]").first();
+    const id = await first.getAttribute("data-row");
+    const handle = (await first.locator(".step-handle").boundingBox())!;
+    const row = (await first.boundingBox())!;
+    const last = (await list.locator("[data-row]").last().boundingBox())!;
+    const x = Math.round(handle.x + handle.width / 2);
+    const y = Math.round(handle.y + handle.height / 2);
+    const end = Math.round(y + last.y + last.height / 2 - row.y - row.height / 2 + 10);
+    if (pointer === "touch") {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: end }] });
+    } else {
+      await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", pointerType: "pen", x, y, button: "left", buttons: 1, clickCount: 1 });
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", pointerType: "pen", x, y: end, buttons: 1 });
+    }
+    const moved = list.locator("[data-row]").last();
+    await expect(moved).toHaveAttribute("data-row", id!);
+    await expect(moved).toHaveClass(/step-dragged/);
+    if (pointer === "touch") await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    else await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", pointerType: "pen", x, y: end, button: "left", clickCount: 1 });
+    await expect(moved).not.toHaveClass(/step-dragged/);
+    expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  }
+});
+
 test("a reload keeps the draft, and Reset strategy brings back the default steps", async ({ page }) => {
   await page.goto("/");
   await page.click("#mode-backtest");

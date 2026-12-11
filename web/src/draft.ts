@@ -222,14 +222,15 @@ export function commitRanks(draft: Draft, sleeve: number, id: number, key: "from
   );
 }
 
-/** Moves a step one place up (-1) or down (1) in its sleeve. */
-export function moveStep(draft: Draft, sleeve: number, id: number, offset: -1 | 1): Draft {
+/** Moves a step to place `to` (from 0) of its sleeve; the others keep their
+ *  order. A place outside the sleeve changes nothing. */
+export function moveStep(draft: Draft, sleeve: number, id: number, to: number): Draft {
   return withSteps(draft, sleeve, (steps) => {
     const at = steps.findIndex((step) => step.id === id);
-    const to = at + offset;
-    if (at < 0 || to < 0 || to >= steps.length) return steps;
+    if (at < 0 || at === to || to < 0 || to >= steps.length) return steps;
     const next = [...steps];
-    [next[at], next[to]] = [next[to]!, next[at]!];
+    next.splice(at, 1);
+    next.splice(to, 0, steps[at]!);
     return next;
   });
 }

@@ -73,13 +73,24 @@ test("a filter's new source keeps a typed number, and text sources compare with 
 
 test("moving and removing steps keeps their ids; ranks stay in order", () => {
   const draft = defaultDraft();
-  const moved = moveStep(draft, 0, 3, -1);
+  const moved = moveStep(draft, 0, 3, 1);
   assert.deepEqual(ids(moved), [1, 3, 2]);
+  assert.deepEqual(ids(moveStep(draft, 0, 3, 0)), [3, 1, 2], "a step moves past several");
+  assert.deepEqual(ids(moveStep(draft, 0, 1, 2)), [2, 3, 1]);
+  assert.deepEqual(ids(moveStep(draft, 0, 1, 3)), [1, 2, 3], "a place outside the sleeve changes nothing");
   assert.deepEqual(ids(removeStep(moved, 0, 3)), [1, 2]);
 
   const typed = editStep(draft, 0, 3, { from: 60 });
   assert.deepEqual(shape(commitRanks(typed, 0, 3, "from"))[2], { rank: "EBITDA yield", order: "highest", from: 60, to: 60 });
   assert.deepEqual(shape(commitRanks(editStep(draft, 0, 3, { from: 20, to: 10 }), 0, 3, "to"))[2], { rank: "EBITDA yield", order: "highest", from: 10, to: 10 });
+});
+
+test("moving a step keeps every step when a saved draft repeats an id", () => {
+  const stored = defaultDraft();
+  stored.sleeves[0]!.steps[1]!.id = 1;
+  const draft = readDraft(JSON.stringify(stored));
+  const [first, second, third] = draft.sleeves[0]!.steps;
+  assert.deepEqual(moveStep(draft, 0, 1, 2).sleeves[0]!.steps, [second, third, first]);
 });
 
 test("sleeves: copy, rename, remove and their default names", () => {
