@@ -8,7 +8,9 @@ import { PRESETS, type ScheduleForm } from "../draft.ts";
  *  control that is hidden or does not apply is disabled, so its range never
  *  blocks the form. A count or trials number is taken from 1, a date set
  *  from 0; other typing keeps the last number taken. */
-export function Dates({ hidden, form, sessions, change }: {
+export function Dates({ draftKey, hidden, form, sessions, change }: {
+  /** Loading a draft replaces partial number edits, even at the same value. */
+  draftKey: string;
   hidden: boolean;
   form: ScheduleForm;
   sessions: { first: string; last: string } | null;
@@ -52,7 +54,7 @@ export function Dates({ hidden, form, sessions, change }: {
           <div id="calendar-interval" hidden={!form.custom}>
             <label className="narrow">
               Interval count
-              <NumberInput id="calendar-count" min={1} max={form.unit === "week" ? 104 : 24} step={1} required disabled={!form.custom || noInterval} value={form.count} onChange={whole("count", 1)} />
+              <NumberInput key={draftKey} id="calendar-count" min={1} max={form.unit === "week" ? 104 : 24} step={1} required disabled={!form.custom || noInterval} value={form.count} onChange={whole("count", 1)} />
             </label>
             <label className="narrow">
               Interval unit
@@ -76,7 +78,7 @@ export function Dates({ hidden, form, sessions, change }: {
         <div id="random-controls" hidden={form.testing !== "random"}>
           <label className="narrow">
             Random trials
-            <NumberInput id="random-trials" min={1} step={1} required disabled={!random} value={form.trials} onChange={whole("trials", 1)} />
+            <NumberInput key={draftKey} id="random-trials" min={1} step={1} required disabled={!random} value={form.trials} onChange={whole("trials", 1)} />
           </label>
           <details className="random-advanced">
             <summary>Advanced: repeat the same random dates</summary>
@@ -86,7 +88,7 @@ export function Dates({ hidden, form, sessions, change }: {
               </label>
               <label>
                 Random date set
-                <NumberInput id="random-seed" min={0} max={4294967295} step={1} required disabled={!random || !form.repeat} value={form.seed} onChange={whole("seed", 0)} />
+                <NumberInput key={draftKey} id="random-seed" min={0} max={4294967295} step={1} required disabled={!random || !form.repeat} value={form.seed} onChange={whole("seed", 0)} />
               </label>
             </div>
             <p className="hint">

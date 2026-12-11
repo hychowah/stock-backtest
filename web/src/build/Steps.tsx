@@ -45,8 +45,10 @@ type Kind = "filter" | "rank";
  *  slides from its old place to its new one, and the moved row lifts and
  *  settles with a short tint; a new row fades in. A page that asks for
  *  reduced motion gets no animation. */
-export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
+export function Steps({ draft, resets, sleeve, setSleeve, catalog, library, note }: {
   draft: Draft;
+  /** Reset strategy reuses the default step ids but starts new edits. */
+  resets: number;
   sleeve: number;
   setSleeve: (sleeve: number) => void;
   catalog: CatalogReply | null;
@@ -195,7 +197,7 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
       <ol id="strategy-steps" aria-label="Strategy steps" ref={list}>
         {steps.map((step, i) => (
           <StepRow
-            key={step.id}
+            key={`${resets}-${step.id}`}
             step={step}
             number={i + 1}
             last={i === steps.length - 1}

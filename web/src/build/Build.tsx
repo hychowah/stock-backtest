@@ -31,8 +31,10 @@ const refusal = (failure: ApiFailure) => (failure.place ? placeInWords(failure.p
 export function Build({ visible, setPill }: { visible: boolean; setPill: (text: string) => void }) {
   const { live, held, loads, message } = useBuildState();
   const draft = held?.draft ?? live;
+  const draftKey = `${loads}-${held ? "held" : "live"}`;
   const latest = draft.mode === "latest";
 
+  const [strategyResets, setStrategyResets] = useState(0);
   const [sleeve, setSleeve] = useState(0);
   useEffect(() => setSleeve(0), [loads, held === null]);
   const active = Math.min(sleeve, draft.sleeves.length - 1);
@@ -211,6 +213,7 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
                 id="reset-strategy"
                 onClick={() => {
                   changeDraft(resetStrategy);
+                  setStrategyResets((count) => count + 1);
                   setSleeve(0);
                 }}
               >
@@ -281,8 +284,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
               </label>
             </span>
           </div>
-          <Steps key={`${loads}-${held ? "held" : "live"}`} draft={draft} sleeve={active} setSleeve={setSleeve} catalog={catalog} library={library.value} note={pickerNote} />
-          <Dates hidden={latest} form={draft.schedule} sessions={sessions} change={(edit) => changeDraft((current) => setSchedule(current, edit))} />
+          <Steps key={draftKey} resets={strategyResets} draft={draft} sleeve={active} setSleeve={setSleeve} catalog={catalog} library={library.value} note={pickerNote} />
+          <Dates draftKey={draftKey} hidden={latest} form={draft.schedule} sessions={sessions} change={(edit) => changeDraft((current) => setSchedule(current, edit))} />
           <p id="screen-error" role="alert">
             {dataProblem || (latest && screenError && screenError + (reply ? " The previous result remains displayed." : ""))}
           </p>

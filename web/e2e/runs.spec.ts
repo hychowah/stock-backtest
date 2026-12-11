@@ -331,3 +331,26 @@ test("Tune in a saved row copies the run's settings to Build strategy", async ({
   await expect(page.locator("#sleeve-tabs button")).toHaveText(["Value", "Income"]);
   await expect(page.locator("#mode-backtest")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("Tune restores a cleared trial count from a saved run and allows submission", async ({ page, home }) => {
+  const saved = await home.api<RunRow>("POST", "/api/runs", {
+    name: "24 trials",
+    market: "us",
+    strategy: { sleeves: [{ steps: [{ rank: "EBITDA yield", order: "highest", from: 1, to: 5 }] }] },
+    schedule: { start: "2021-07-01", end: "2023-06-28", every: "6m", trials: 24, seed: 5 },
+  } satisfies AddRun);
+  expect((await home.finished(saved.id)).state).toBe("complete");
+  await page.goto("/");
+  await page.click("#mode-backtest");
+  const trials = page.locator("#random-trials");
+  await expect(trials).toHaveValue("24");
+  await trials.fill("");
+  await expect(trials).toHaveValue("");
+
+  await page.click("#queue-link");
+  const row = await details(savedRowOf(page, saved.id));
+  await row.getByRole("button", { name: "Tune", exact: true }).click();
+  await expect(trials).toHaveValue("24");
+  await page.click("#queue-add");
+  await expect(page.locator("#queue-add-status")).toHaveText("Test added to the queue. You can change the settings and add another.");
+});

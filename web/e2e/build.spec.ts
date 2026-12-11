@@ -339,3 +339,17 @@ test("integer fields can be cleared and rank bounds are reconciled on commit", a
   await first.press("Enter");
   await expect(last).toHaveValue("60");
 });
+
+test("Reset strategy restores a cleared first rank and allows submission", async ({ page }) => {
+  await page.goto("/");
+  await page.click("#mode-backtest");
+  const first = page.locator("#step-rank_from-3");
+  await expect(first).toHaveValue("1");
+  await first.fill("");
+  await expect(first).toHaveValue("");
+
+  await page.click("#reset-strategy");
+  await expect(first).toHaveValue("1");
+  await page.click("#queue-add");
+  await expect(page.locator("#queue-add-status")).toHaveText("Test added to the queue. You can change the settings and add another.");
+});
