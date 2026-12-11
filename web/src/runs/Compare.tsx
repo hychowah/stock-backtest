@@ -23,8 +23,8 @@ export function readDescribed(runs: RunRow[]): Promise<Described[]> {
 
 const Group = ({ title, rows, runs }: { title: string; rows: CompareRow[]; runs: number }) => (
   <tbody>
-    <tr class="comparison-group">
-      <th scope="rowgroup" colspan={runs + 1}>
+    <tr className="comparison-group">
+      <th scope="rowgroup" colSpan={runs + 1}>
         {title}
       </th>
     </tr>
@@ -47,8 +47,8 @@ const Group = ({ title, rows, runs }: { title: string; rows: CompareRow[]; runs:
 export function Compare({ runs }: { runs: Described[] }) {
   const result = compareRuns(runs);
   const table = (caption: string, groups: [string, CompareRow[], boolean?][]) => (
-    <div class="comparison-scroll">
-      <table style={`min-width:${170 + 140 * runs.length}px`}>
+    <div className="comparison-scroll">
+      <table style={{ minWidth: 170 + 140 * runs.length }}>
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -70,7 +70,7 @@ export function Compare({ runs }: { runs: Described[] }) {
   return (
     <>
       {result.notices.map((text) => (
-        <p key={text} class="comparison-notice">
+        <p key={text} className="comparison-notice">
           {text}
         </p>
       ))}

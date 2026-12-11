@@ -1,5 +1,4 @@
-import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { type ReactNode, type SyntheticEvent, useState } from "react";
 import { ScrollTable } from "../common/ScrollTable.tsx";
 
 const HINT = "Tap, hover over, or focus a chart mark to see details.";
@@ -8,9 +7,9 @@ const HINT = "Tap, hover over, or focus a chart mark to see details.";
  *  the line below it that names the mark under the pointer, in focus or
  *  tapped. A mark is a `rect`, `path` or `line` with an `aria-label`, or a
  *  `title` child, that holds its words. `children` are the SVG's contents. */
-export function ScrollChart({ id, viewBox, label, children }: { id?: string; viewBox: string; label: string; children: ComponentChildren }) {
+export function ScrollChart({ id, viewBox, label, children }: { id?: string; viewBox: string; label: string; children: ReactNode }) {
   const [detail, setDetail] = useState(HINT);
-  const show = (event: Event) => {
+  const show = (event: SyntheticEvent<SVGSVGElement>) => {
     const mark = event.target instanceof Element ? event.target.closest("rect,path,line") : null;
     const text = mark?.getAttribute("aria-label") ?? mark?.querySelector("title")?.textContent;
     if (text) setDetail(text);
@@ -18,11 +17,11 @@ export function ScrollChart({ id, viewBox, label, children }: { id?: string; vie
   return (
     <>
       <ScrollTable kind="scroll">
-        <svg id={id} viewBox={viewBox} role="img" aria-label={label} onClick={show} onPointerOver={show} onFocusIn={show}>
+        <svg id={id} viewBox={viewBox} role="img" aria-label={label} onClick={show} onPointerOver={show} onFocus={show}>
           {children}
         </svg>
       </ScrollTable>
-      <p class="chart-detail" aria-live="polite">
+      <p className="chart-detail" aria-live="polite">
         {detail}
       </p>
     </>

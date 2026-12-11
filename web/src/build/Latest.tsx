@@ -31,12 +31,12 @@ export function Latest({ screen, stale, hidden }: { screen: Screen | null; stale
   const rank = settings && rankingOf(settings);
   const heads = ["Rank", "Symbol", "Company", rank?.heading ?? "Ranking value", "Sector", "Market cap", "Details"];
   return (
-    <section id="latest-view" class="panel" hidden={hidden} data-results-stale={String(stale)}>
-      <div class="toolbar">
+    <section id="latest-view" className="panel" hidden={hidden} data-results-stale={String(stale)}>
+      <div className="toolbar">
         <h2>
           Stock picks · <span id="latest-date">{reply?.day ?? "—"}</span>
         </h2>
-        <div class="latest-facts">
+        <div className="latest-facts">
           <span>
             Selected stocks<strong id="latest-count">{reply ? count(reply.picks.length) : "—"}</strong>
           </span>
@@ -53,9 +53,9 @@ export function Latest({ screen, stale, hidden }: { screen: Screen | null; stale
           </Download>
         )}
       </div>
-      <p class="hint">A saved-data screen at this session’s cached prices, not a live quote feed. Price and listing coverage limit which stocks can be picked.</p>
+      <p className="hint">A saved-data screen at this session’s cached prices, not a live quote feed. Price and listing coverage limit which stocks can be picked.</p>
       <ScrollTable kind="latest-table">
-        <table class="stock-table">
+        <table className="stock-table">
           <thead>
             <tr>
               {heads.map((head) => (
@@ -68,7 +68,7 @@ export function Latest({ screen, stale, hidden }: { screen: Screen | null; stale
               reply.picks.map((pick) => (
                 <tr key={pick.symbol}>
                   <td>{pick.rank}</td>
-                  <td>{pick.symbol}<small class="holding-company phone-company">{pick.name}</small></td>
+                  <td>{pick.symbol}<small className="holding-company phone-company">{pick.name}</small></td>
                   <td>{pick.name}</td>
                   {/* The trail starts with the first sleeve that picked the stock. */}
                   <td>{format(pick.ranking_value, rank.display(pick.steps[0]?.sleeve ?? 1))}</td>
@@ -99,13 +99,13 @@ export function Latest({ screen, stale, hidden }: { screen: Screen | null; stale
           </tbody>
         </table>
       </ScrollTable>
-      <details class="how-it-works">
+      <details className="how-it-works">
         <summary>How this works</summary>
-        <p class="hint">
+        <p className="hint">
           Re-ranked using prices on this exact session and available annual financials, with the selected market’s reporting policy and an 800-day report-age limit. US uses 90 days; HK/Japan
           use verified publication dates where available, otherwise four/three calendar months. Stocks without a price on this date, including old trading stops, are excluded.
         </p>
-        <p class="hint">
+        <p className="hint">
           Market cap and EV are estimates at the displayed date using dividend-adjusted prices and report net debt. “Available from” follows the market’s publication-date or fallback policy. FMP coverage, later statement revisions and corporate-action data can limit
           accuracy. No holding return or contribution exists yet for these picks.
         </p>

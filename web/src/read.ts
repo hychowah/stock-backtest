@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import { ApiFailure } from "./client.ts";
 
 /** The state of one read: still loading, its value, or why it failed. */

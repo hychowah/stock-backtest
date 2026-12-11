@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { ExploreReply } from "../api/ExploreReply.ts";
 import type { Exploration } from "../api/Exploration.ts";
 import type { RunRow } from "../api/RunRow.ts";
@@ -115,10 +115,10 @@ export function Explore({ run, trials, applied, onApplied, hidden }: { run: RunR
     }
   }, [opened, count, labels === null]);
 
-  const change = (field: keyof Choice) => (event: Event) => {
+  const change = (field: keyof Choice) => (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     sequence.current++;
     setBusy(false);
-    setChosen({ ...now, [field]: (event.target as HTMLInputElement | HTMLSelectElement).value });
+    setChosen({ ...now, [field]: event.currentTarget.value });
     setStatus(CHANGED);
   };
 
@@ -141,13 +141,13 @@ export function Explore({ run, trials, applied, onApplied, hidden }: { run: RunR
   return (
     <details id="result-explorer" hidden={hidden} onToggle={(event) => event.currentTarget.open && setOpened(true)} aria-busy={busy ? "true" : "false"}>
       <summary id="explore-title">{all ? `Explore all ${statistic(trials.statistics, "completed") ?? ""} trials` : "Explore this result"}</summary>
-      <p class="hint">
+      <p className="hint">
         View a saved time window and stock rank range without rerunning the backtest. Random-date selections apply to all saved trials. Dates identify their original entry and exit blocks.
       </p>
-      <div class="filter-grid">
+      <div className="filter-grid">
         <label>
           <span id="explore-from-label">{all ? "From entry block" : "From entry"}</span>
-          <select id="explore-period-from" aria-label="Exploration start" value={now.from} onInput={change("from")}>
+          <select id="explore-period-from" aria-label="Exploration start" value={now.from} onChange={change("from")}>
             {labels?.from.map((text, i) => (
               <option key={i} value={String(i + 1)}>
                 {text}
@@ -157,7 +157,7 @@ export function Explore({ run, trials, applied, onApplied, hidden }: { run: RunR
         </label>
         <label>
           <span id="explore-to-label">{all ? "Through exit block" : "Through exit / mark"}</span>
-          <select id="explore-period-to" aria-label="Exploration end" value={now.to} onInput={change("to")}>
+          <select id="explore-period-to" aria-label="Exploration end" value={now.to} onChange={change("to")}>
             {labels?.to.map((text, i) => (
               <option key={i} value={String(i + 1)}>
                 {text}
@@ -167,15 +167,15 @@ export function Explore({ run, trials, applied, onApplied, hidden }: { run: RunR
         </label>
         <label id="explore-rank-from-field" hidden={sleeves > 1}>
           From rank
-          <input id="explore-rank-from" type="number" min={first} max={last} step="1" value={now.rankFrom} onInput={change("rankFrom")} />
+          <input id="explore-rank-from" type="number" min={first} max={last} step="1" value={now.rankFrom} onChange={change("rankFrom")} />
         </label>
         <label id="explore-rank-to-field" hidden={sleeves > 1}>
           Through rank
-          <input id="explore-rank-to" type="number" min={first} max={last} step="1" value={now.rankTo} onInput={change("rankTo")} />
+          <input id="explore-rank-to" type="number" min={first} max={last} step="1" value={now.rankTo} onChange={change("rankTo")} />
         </label>
       </div>
-      <div class="run-controls">
-        <button id="explore-apply" type="button" class="primary" disabled={!labels} onClick={() => void summarise(now)}>
+      <div className="run-controls">
+        <button id="explore-apply" type="button" className="primary" disabled={!labels} onClick={() => void summarise(now)}>
           Apply
         </button>
         <button id="explore-reset" type="button" disabled={!labels} onClick={reset}>
@@ -187,7 +187,7 @@ export function Explore({ run, trials, applied, onApplied, hidden }: { run: RunR
       </p>
       <p id="explore-window">{windowText}</p>
       {all ? (
-        <div id="explore-trials" class="latest-facts">
+        <div id="explore-trials" className="latest-facts">
           <span>
             Mean strategy CAGR<strong id="robustness-mean">{percent(statistic(shown.statistics, "cagr.mean"))}</strong>
           </span>
@@ -221,10 +221,10 @@ export function Explore({ run, trials, applied, onApplied, hidden }: { run: RunR
           </tbody>
         </table>
       )}
-      <p id="explore-coverage" class="hint">
+      <p id="explore-coverage" className="hint">
         {coverage}
       </p>
-      <p class="hint">
+      <p className="hint">
         This summary is temporary. For random dates, the distribution chart, the statistics and the trial table in Overview also show this selection. The headline, holding details, downloads and comparisons use the original result.
       </p>
     </details>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import type { RunsReply } from "./api/RunsReply.ts";
 import type { StatusReply } from "./api/StatusReply.ts";
 import type { Variable } from "./api/Variable.ts";

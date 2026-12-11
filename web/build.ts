@@ -14,7 +14,7 @@ await build({
   format: "esm",
   target: "es2023",
   jsx: "automatic",
-  jsxImportSource: "preact",
+  minify: true,
   sourcemap: true,
   outdir: out,
   logLevel: "warning",

@@ -1,5 +1,4 @@
-import type { ComponentChildren } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import type { RunRow } from "../api/RunRow.ts";
 import type { TrialsReply } from "../api/TrialsReply.ts";
 import { tune } from "../build/Build.tsx";
@@ -27,10 +26,10 @@ import { SelectionTab, type SectorView } from "./SelectionTab.tsx";
 export function Review({ visible, id }: { visible: boolean; id: number | null }) {
   return id === null ? (
     <Section visible={visible}>
-      <div class="workspace-review-layout">
-        <div class="workspace-review-main">
+      <div className="workspace-review-layout">
+        <div className="workspace-review-main">
           <Heading title="Result review" />
-          <div id="workspace-no-result" class="panel">
+          <div id="workspace-no-result" className="panel">
             <h2>No backtest is open</h2>
             <p>Open a saved backtest to review it. To run a new test, select Add to queue in Build strategy.</p>
             <button type="button" onClick={() => go({ view: "runs" })}>
@@ -45,7 +44,7 @@ export function Review({ visible, id }: { visible: boolean; id: number | null })
   );
 }
 
-function Section({ visible, tab, children }: { visible: boolean; tab?: Tab; children: ComponentChildren }) {
+function Section({ visible, tab, children }: { visible: boolean; tab?: Tab; children: ReactNode }) {
   return (
     <section id="workspace-review" hidden={!visible} data-section={tab}>
       {children}
@@ -57,9 +56,9 @@ function Section({ visible, tab, children }: { visible: boolean; tab?: Tab; chil
  *  copies the run's settings into Build strategy. */
 function Heading({ title, window, tuned }: { title: string; window?: string; tuned?: RunRow }) {
   return (
-    <div class="workspace-review-heading">
+    <div className="workspace-review-heading">
       <div>
-        <span class="eyebrow">Original saved result</span>
+        <span className="eyebrow">Original saved result</span>
         <h1 id="workspace-result-title">{title}</h1>
         <p id="workspace-result-window">{window}</p>
       </div>
@@ -114,12 +113,12 @@ function Open({ visible, id }: { visible: boolean; id: number }) {
   return (
     <SelectionContext.Provider value={{ selection, select }}>
       <Section visible={visible} tab={selection.tab}>
-        <div class="workspace-review-layout">
-          <div class="workspace-review-main">
+        <div className="workspace-review-layout">
+          <div className="workspace-review-main">
             {run === null ? (
               <>
                 <Heading title="Result review" />
-                <div id="workspace-run-message" class="panel" role="status">
+                <div id="workspace-run-message" className="panel" role="status">
                   {read.state === "failed" ? <p>{read.failure.message}</p> : <p>Reading the backtest…</p>}
                 </div>
               </>
@@ -165,7 +164,7 @@ function RunState({ run, visible }: { run: RunRow; visible: boolean }) {
   const now = useNow(visible && run.state === "running");
   const failed = run.state === "failed";
   return (
-    <div id="workspace-run-message" class="panel" role="status">
+    <div id="workspace-run-message" className="panel" role="status">
       {run.state === "waiting" && (
         <>
           <h2>Waiting in the queue</h2>
@@ -196,7 +195,7 @@ function RunState({ run, visible }: { run: RunRow; visible: boolean }) {
           <p id="workspace-run-error" role="alert">
             {run.error?.message ?? "The server did not say why."}
           </p>
-          {run.error?.place && <p class="hint">Where: {placeInWords(run.error.place)}</p>}
+          {run.error?.place && <p className="hint">Where: {placeInWords(run.error.place)}</p>}
         </>
       )}
     </div>
@@ -206,8 +205,8 @@ function RunState({ run, visible }: { run: RunRow; visible: boolean }) {
 /** The recorded settings beside the result, in words. */
 function Settings({ run }: { run: RunRow }) {
   return (
-    <aside id="workspace-settings" class="panel" aria-label="Recorded result settings">
-      <span class="eyebrow">Recorded settings</span>
+    <aside id="workspace-settings" className="panel" aria-label="Recorded result settings">
+      <span className="eyebrow">Recorded settings</span>
       <h2>Strategy behind this result</h2>
       <div id="workspace-parameters">
         <dl>
@@ -219,7 +218,7 @@ function Settings({ run }: { run: RunRow }) {
           ))}
         </dl>
       </div>
-      <p class="hint">These are the original settings. Tune this strategy to build a new test.</p>
+      <p className="hint">These are the original settings. Tune this strategy to build a new test.</p>
     </aside>
   );
 }
@@ -246,7 +245,7 @@ function Complete({ run }: { run: RunRow }) {
   return (
     <>
       <Heading tuned={run} title={run.name} window={first ? `${first.start} → ${first.end} · ${random ? "Random dates" : "Fixed schedule"}` : ""} />
-      <dl id="workspace-headline" class="headline" aria-label="Headline of the original result">
+      <dl id="workspace-headline" className="headline" aria-label="Headline of the original result">
         {reply &&
           headlineCells(run.schedule, reply).map((cell) => (
             <div key={cell.key} data-tone={cell.tone}>
@@ -256,9 +255,9 @@ function Complete({ run }: { run: RunRow }) {
           ))}
       </dl>
       {reply && random && (
-        <details id="workspace-measures" class="how-it-works">
+        <details id="workspace-measures" className="how-it-works">
           <summary>Other measures</summary>
-          <dl class="headline">
+          <dl className="headline">
             {measureLines(reply).map((line) => (
               <div key={line.key}>
                 <dt>{line.label}</dt>
@@ -270,13 +269,13 @@ function Complete({ run }: { run: RunRow }) {
       )}
       <nav id="workspace-review-tabs" aria-label="Result sections">
         {TABS.map(([tab, name]) => (
-          <button key={tab} type="button" class={tab === "settings" ? "workspace-phone-settings" : undefined} aria-current={selection.tab === tab ? "page" : "false"} onClick={() => select({ tab })}>
+          <button key={tab} type="button" className={tab === "settings" ? "workspace-phone-settings" : undefined} aria-current={selection.tab === tab ? "page" : "false"} onClick={() => select({ tab })}>
             {name}
           </button>
         ))}
       </nav>
       {reply && selection.tab === "selection" && <SelectionTab run={run} trials={reply} view={[sectorView, setSectorView]} />}
-      <section id="custom-view" class="panel">
+      <section id="custom-view" className="panel">
         <h2>Scheduled backtest</h2>
         <p id="schedule-message" aria-live="polite">
           {trials.state === "failed" ? trials.failure.message : ""}
@@ -303,13 +302,13 @@ function Recorded({ run, trials }: { run: RunRow; trials: TrialsReply }) {
   const outcome = run.outcome;
   const coverage = run.schedule.trials === undefined && trial ? coverageOf(trial, outcome?.seconds) : "";
   return (
-    <details id="workspace-recorded-context" class="how-it-works">
+    <details id="workspace-recorded-context" className="how-it-works">
       <summary>Recorded coverage and notes</summary>
-      <p id="result-producer" class="hint" aria-live="polite">
+      <p id="result-producer" className="hint" aria-live="polite">
         {outcome ? `Calculated by ${outcome.program} on prepared data generation ${outcome.generation}, as of ${outcome.as_of}.` : "Producer not recorded in this result."}
       </p>
       {coverage && (
-        <p id="schedule-coverage" class="hint">
+        <p id="schedule-coverage" className="hint">
           {coverage}
         </p>
       )}

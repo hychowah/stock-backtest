@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import type { Market } from "../api/Market.ts";
 import type { RunRow } from "../api/RunRow.ts";
 import { client } from "../client.ts";
@@ -28,11 +28,11 @@ export function QueuePanel() {
   const now = useNow(rows.some((run) => run.state === "running"));
   const paused = runs.value?.paused ?? false;
   return (
-    <section id="queue-panel" class="panel backtest-queue" aria-labelledby="queue-heading">
-      <div class="toolbar">
-        <div class="section-heading">
+    <section id="queue-panel" className="panel backtest-queue" aria-labelledby="queue-heading">
+      <div className="toolbar">
+        <div className="section-heading">
           <h2 id="queue-heading">Runs and saved backtests</h2>
-          <span class="run-counts">
+          <span className="run-counts">
             In progress <span id="queue-count">{inProgress(list).length}</span> · Saved <span id="saved-count">{savedRuns(list).length}</span>
           </span>
         </div>
@@ -48,40 +48,40 @@ export function QueuePanel() {
         </div>
       </div>
       <MarketSwitch list={list} />
-      <p class="hint">Tests run one at a time on the server. You can close this page. Keep the server computer awake and its terminal open.</p>
+      <p className="hint">Tests run one at a time on the server. You can close this page. Keep the server computer awake and its terminal open.</p>
       <StatusLine id="queue-status" note={runs.failure ? { text: runs.failure.message, error: true } : note ?? { text: runs.value ? "Queue ready. Tests and results are saved on the server." : "Connecting to the server queue…", error: false }} />
-      <details class="how-it-works">
+      <details className="how-it-works">
         <summary>How this works</summary>
-        <p class="hint">
+        <p className="hint">
           To add a test, select <strong>Historical backtest</strong> in Build strategy, set the steps and dates, then select <strong>Add to queue</strong>. Change the settings to add the next test.
         </p>
-        <p class="hint">
+        <p className="hint">
           <strong>Pause queue</strong> prevents the next test from starting; the active test can finish. A finished test moves to Saved backtests. Failed and stopped tests remain here. After a server restart, an interrupted test runs again
           with the same random date set. If the server stopped without warning, the test it was running is held until you select <strong>Release hold</strong> or delete it.
         </p>
-        <p class="hint">
+        <p className="hint">
           Select the name of a saved backtest to open its result. <strong>Details</strong> in a row shows the settings of that test and its other actions; <strong>Tune</strong> copies the
           settings to Build strategy. Tick saved backtests, then select <strong>Compare</strong>,{" "}
           <strong>Lock ticked</strong> or <strong>Delete ticked</strong>; the box in the heading ticks every row shown. A locked test cannot be deleted until you unlock it. Details and the comparison read stored results and run no test.
         </p>
-        <p class="hint">
+        <p className="hint">
           CAGR is the median trial CAGR for random dates. Select the <strong>Name</strong>, <strong>CAGR</strong> or <strong>Saved</strong> heading to sort the saved backtests.
         </p>
       </details>
-      <h3 class="run-group">In progress</h3>
-      <div class="run-row run-head">
+      <h3 className="run-group">In progress</h3>
+      <div className="run-row run-head">
         <span>Name</span>
         <span>Status</span>
         <span>Type</span>
         <span>Window</span>
-        <span class="run-cagr">CAGR</span>
+        <span className="run-cagr">CAGR</span>
         <span>Added</span>
       </div>
       <ol id="queue-list" aria-label="Tests in progress">
         {rows.length ? (
           rows.map((run) => <QueueRow key={run.id} run={run} place={places.get(run.id)} now={now} busy={busy} perform={perform} setNote={setNote} />)
         ) : (
-          <li class="run-empty">No {chosen && choiceWords(chosen) + " "}test is waiting or running. Select Add to queue in Build strategy.</li>
+          <li className="run-empty">No {chosen && choiceWords(chosen) + " "}test is waiting or running. Select Add to queue in Build strategy.</li>
         )}
       </ol>
     </section>
@@ -91,7 +91,7 @@ export function QueuePanel() {
 /** A panel's status line: the note, in the failure colour for a refusal. */
 export function StatusLine({ id, note }: { id: string; note: Note }) {
   return (
-    <p id={id} class={note?.error ? "backtest-failed" : "hint"} role="status" aria-live="polite">
+    <p id={id} className={note?.error ? "backtest-failed" : "hint"} role="status" aria-live="polite">
       {note?.text}
     </p>
   );
@@ -104,7 +104,7 @@ function MarketSwitch({ list }: { list: RunRow[] }) {
   const prepared: Market[] = status.state === "done" ? status.value.markets.filter((market) => market.prepared).map((market) => market.market) : [];
   const counts = marketCounts(list);
   return (
-    <div id="run-markets" class="run-markets" role="group" aria-label="Market of the tests shown">
+    <div id="run-markets" className="run-markets" role="group" aria-label="Market of the tests shown">
       {marketButtons(counts, prepared, chosen).map((choice) => (
         <button key={choice} type="button" data-market={choice} aria-pressed={choice === chosen} onClick={() => choose(choice)}>
           {choiceWords(choice)} <span>{counts[choice]}</span>
@@ -131,21 +131,21 @@ function QueueRow({ run, place, now, busy, perform, setNote }: { run: RunRow; pl
   const move = (to: number) => perform(() => client.move(run.id, { to }), "Queue updated.");
   const note = run.state === "running" && run.started ? "Running for " + since(run.started, now) : failureNote(run);
   return (
-    <li class="run-row" data-queue-id={run.id} data-state={rowState(run.state)}>
-      <span class="run-name" title={run.name}>
+    <li className="run-row" data-queue-id={run.id} data-state={rowState(run.state)}>
+      <span className="run-name" title={run.name}>
         <span>{run.name}</span>
       </span>
-      <span class="run-status">
-        <span class="queue-state">{stateWords(run.state)}</span>
-        <span class="queue-progress">{note}</span>
+      <span className="run-status">
+        <span className="queue-state">{stateWords(run.state)}</span>
+        <span className="queue-progress">{note}</span>
       </span>
-      <span class="run-type">{kindWords(run.schedule)}</span>
-      <span class="run-window">{windowWords(run.schedule)}</span>
-      <span class="run-cagr" />
-      <span class="run-time">{formatTime(run.created)}</span>
-      <details class="run-menu" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <span className="run-type">{kindWords(run.schedule)}</span>
+      <span className="run-window">{windowWords(run.schedule)}</span>
+      <span className="run-cagr" />
+      <span className="run-time">{formatTime(run.created)}</span>
+      <details className="run-menu" onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary aria-label={`Details of ${run.name}`}>Details</summary>
-        <div class="run-actions">
+        <div className="run-actions">
           {queued && button("Edit settings", () => editRun(run.id, perform, setNote))}
           {queued && place && button("Move up", () => move(place.place - 1), place.place === 1)}
           {queued && place && button("Move down", () => move(place.place + 1), place.last)}

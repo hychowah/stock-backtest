@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "react";
 import { type Choice, type Group, matches } from "../sources.ts";
 
 type Open = { typed: boolean; query: string; active: number };
@@ -72,9 +72,9 @@ export function Picker({ id, kind, label, title, groups, note, onChoose, onCreat
   };
 
   return (
-    <div class="filter-source">
-      <label for={`filter-search-${id}`}>{kind === "rank" ? "Rank by" : "Filter on"}</label>
-      <div class="filter-combo">
+    <div className="filter-source">
+      <label htmlFor={`filter-search-${id}`}>{kind === "rank" ? "Rank by" : "Filter on"}</label>
+      <div className="filter-combo">
         <input
           ref={input}
           id={`filter-search-${id}`}
@@ -84,15 +84,15 @@ export function Picker({ id, kind, label, title, groups, note, onChoose, onCreat
           aria-expanded={open ? "true" : "false"}
           aria-controls={`filter-options-${id}`}
           aria-activedescendant={active >= 0 ? optionId(active) : ""}
-          autocomplete="off"
-          spellcheck={false}
+          autoComplete="off"
+          spellCheck={false}
           placeholder="Type to search: P/E, revenue, margin…"
           value={open?.typed ? open.query : label}
           onFocus={(event) => {
             if (!open) setOpen({ typed: false, query: "", active: -1 });
             event.currentTarget.select();
           }}
-          onInput={(event) => setOpen({ typed: true, query: event.currentTarget.value, active: -1 })}
+          onChange={(event) => setOpen({ typed: true, query: event.currentTarget.value, active: -1 })}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();
@@ -108,13 +108,13 @@ export function Picker({ id, kind, label, title, groups, note, onChoose, onCreat
           }}
           onBlur={() => setTimeout(() => document.activeElement !== input.current && setOpen(null))}
         />
-        <span class="filter-combo-arrow" aria-hidden="true">
+        <span className="filter-combo-arrow" aria-hidden="true">
           ▾
         </span>
         <div
           ref={list}
           id={`filter-options-${id}`}
-          class="filter-options"
+          className="filter-options"
           role="listbox"
           aria-label={`${title} choices`}
           hidden={!open}
@@ -129,19 +129,19 @@ export function Picker({ id, kind, label, title, groups, note, onChoose, onCreat
             <>
               {shown.map((group) => (
                 <div role="group" aria-label={group.label} key={group.label}>
-                  <div class="filter-options-heading" aria-hidden="true">
+                  <div className="filter-options-heading" aria-hidden="true">
                     {group.label}
                   </div>
                   {group.choices.map(option)}
                 </div>
               ))}
               {open.typed && !shown.length && (
-                <p class="filter-options-empty">
+                <p className="filter-options-empty">
                   Nothing matches “{open.query}”. Try another word{create ? ", or create a variable" : ""}.
                 </p>
               )}
-              {note && <p class="filter-options-note">{note}</p>}
-              {create && <div class="filter-options-actions">{option(create)}</div>}
+              {note && <p className="filter-options-note">{note}</p>}
+              {create && <div className="filter-options-actions">{option(create)}</div>}
             </>
           )}
         </div>

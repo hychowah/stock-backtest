@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CatalogReply } from "../api/CatalogReply.ts";
 import type { FileVariable } from "../api/FileVariable.ts";
 import type { Variable } from "../api/Variable.ts";
@@ -25,6 +25,7 @@ import { openEditor } from "../formula/Editor.tsx";
 import { useRead } from "../read.ts";
 import { describeSource, displayName, type Known, sourceGroups, textChoices } from "../sources.ts";
 import { requestVariables } from "../variables.ts";
+import { NumberInput } from "./NumberInput.tsx";
 import { Picker } from "./Picker.tsx";
 import { changeDraft, changeDrafts } from "./state.ts";
 
@@ -130,13 +131,13 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
 
   const total = draft.sleeves.length;
   return (
-    <section class="extra-filters" id="strategy-steps-section" aria-labelledby="strategy-steps-title">
-      <div class="toolbar">
-        <div class="section-heading">
+    <section className="extra-filters" id="strategy-steps-section" aria-labelledby="strategy-steps-title">
+      <div className="toolbar">
+        <div className="section-heading">
           <h3 id="strategy-steps-title">Steps</h3>
-          <p class="hint">Steps run in order. A Filter keeps the stocks that pass. A Rank orders them and keeps its rank range.</p>
+          <p className="hint">Steps run in order. A Filter keeps the stocks that pass. A Rank orders them and keeps its rank range.</p>
         </div>
-        <div class="strategy-step-actions">
+        <div className="strategy-step-actions">
           <button type="button" id="add-filter" onClick={() => open("filter")}>
             + Add filter
           </button>{" "}
@@ -145,7 +146,7 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
           </button>
         </div>
       </div>
-      <div class="sleeve-row">
+      <div className="sleeve-row">
         <div id="sleeve-tabs" role="group" aria-label="Sleeves">
           {draft.sleeves.map((other, i) => (
             <button type="button" key={i} data-sleeve={i} aria-pressed={i === sleeve ? "true" : "false"} onClick={() => setSleeve(i)}>
@@ -164,16 +165,16 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
           + Copy this sleeve
         </button>
         <span id="sleeve-edit" hidden={total < 2}>
-          <label for="sleeve-name">Sleeve name</label>
+          <label htmlFor="sleeve-name">Sleeve name</label>
           <input
             id="sleeve-name"
             type="text"
-            maxlength={256}
-            autocomplete="off"
-            spellcheck={false}
+            maxLength={256}
+            autoComplete="off"
+            spellCheck={false}
             value={draft.sleeves[sleeve]?.name ?? ""}
             placeholder={sleeveName({ name: "", steps }, sleeve)}
-            onInput={(event) => {
+            onChange={(event) => {
               const name = event.currentTarget.value;
               changeDraft((current) => renameSleeve(current, sleeve, name));
             }}
@@ -214,8 +215,8 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
           />
         ))}
         {pending && (
-          <li class="condition-row condition-pending" data-row="new">
-            <span class="step-name">New {pending}</span>
+          <li className="condition-row condition-pending" data-row="new">
+            <span className="step-name">New {pending}</span>
             <Picker
               id="new"
               kind={pending}
@@ -226,7 +227,7 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
               onChoose={(name) => choose(pending, name)}
               onCreate={() => formula(`New ${pending}`, `Add as ${pending}`, null, (source) => choose(pending, source))}
             />
-            <div class="condition-actions">
+            <div className="condition-actions">
               <button
                 type="button"
                 onClick={() => {
@@ -240,19 +241,19 @@ export function Steps({ draft, sleeve, setSleeve, catalog, library, note }: {
           </li>
         )}
       </ol>
-      <details class="how-it-works">
+      <details className="how-it-works">
         <summary>How this works</summary>
-        <p class="hint" id="strategy-ranking-help">
+        <p className="hint" id="strategy-ranking-help">
           The last Rank sets the final order and ranks; filters after it add no replacements. Each selected stock receives equal weight. Latest mode ranks at the latest cached close. Backtests
           rebalance on the selected fixed or random schedule.
         </p>
-        <p class="hint">Auto-run works in Latest stock picks: turn it off to change several settings, then select Screen latest. A dated test runs from Add to queue.</p>
-        <p class="hint">
+        <p className="hint">Auto-run works in Latest stock picks: turn it off to change several settings, then select Screen latest. A dated test runs from Add to queue.</p>
+        <p className="hint">
           Sales-based operating yield spread: latest eligible annual sales × the simple average of operating margins from 3 consecutive annual reports ÷ screen-date EV, minus the US 10-year Treasury
           yield. Each annual operating margin is operating income ÷ sales. Use the latest saved Treasury yield on or before the screen date. Enter 5 for a spread of 5 percentage points. Missing
           years, operating inputs or Treasury yields fail this condition.
         </p>
-        <p class="hint">
+        <p className="hint">
           Three-year metric divides current EV by mean EBITDA from three consecutive annual reports available at the screening date; stocks missing a year are excluded. Yield is EBITDA ÷ EV, the
           reciprocal of the multiple (EV ÷ EBITDA). A higher yield and a lower multiple both mean a cheaper stock.
         </p>
@@ -305,26 +306,25 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
       </select>
     );
     const ranks = (end: "from" | "to", label: string) => (
-      <input
+      <NumberInput
         id={`step-rank_${end}-${key}`}
         aria-label={`${name} ${label}`}
-        type="number"
         min={1}
         step={1}
         required
         value={step[end]}
-        onInput={(event) => {
+        onChange={(event) => {
           const typed = event.currentTarget.valueAsNumber;
           if (Number.isSafeInteger(typed)) onEdit({ [end]: typed });
         }}
-        onChange={() => onRanks(end)}
+        onCommit={() => onRanks(end)}
       />
     );
     value = (
-      <span class="condition-value">
-        <span class="condition-unit">Ranks</span>
+      <span className="condition-value">
+        <span className="condition-unit">Ranks</span>
         {ranks("from", "first rank")}
-        <span class="condition-unit">to</span>
+        <span className="condition-unit">to</span>
         {ranks("to", "last rank")}
       </span>
     );
@@ -358,17 +358,17 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
       </select>
     );
     value = (
-      <span class="condition-value">
+      <span className="condition-value">
         <input
           id={`step-value-${key}`}
           aria-label={`${name} value`}
           inputMode="decimal"
-          autocomplete="off"
+          autoComplete="off"
           placeholder="Enter value"
           value={step.value}
-          onInput={(event) => onEdit({ value: event.currentTarget.value })}
+          onChange={(event) => onEdit({ value: event.currentTarget.value })}
         />
-        {display && display !== "text" && <span class="condition-unit">{displayName(display)}</span>}
+        {display && display !== "text" && <span className="condition-unit">{displayName(display)}</span>}
       </span>
     );
   }
@@ -379,8 +379,8 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
     </button>
   );
   return (
-    <li class={`condition-row step-${isRank(step) ? "rank" : "filter"}`} data-row={key}>
-      <span class="step-name">{name}</span>
+    <li className={`condition-row step-${isRank(step) ? "rank" : "filter"}`} data-row={key}>
+      <span className="step-name">{name}</span>
       <Picker
         id={String(key)}
         kind={isRank(step) ? "rank" : "filter"}
@@ -393,7 +393,7 @@ function StepRow({ step, number, last, known, loaded, groups, note, onSource, on
       />
       {middle}
       {value}
-      <div class="condition-actions">
+      <div className="condition-actions">
         {edited && button("edit", "Edit formula", "Edit formula", () => onFormula(edited, onSource))}
         {button("up", "Move up", "↑", () => onMove(-1), number === 1)}
         {button("down", "Move down", "↓", () => onMove(1), last)}

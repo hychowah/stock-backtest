@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "react";
 import { Build } from "../build/Build.tsx";
 import { FormulaEditor } from "../formula/Editor.tsx";
 import { lastResult, useRuns } from "../live.ts";
@@ -57,19 +57,19 @@ export function Shell() {
 
   return (
     <>
-      <a class="skip-link" href="#research-main" onClick={(event) => { event.preventDefault(); document.getElementById("research-main")?.focus(); }}>Skip to workspace</a>
+      <a className="skip-link" href="#research-main" onClick={(event) => { event.preventDefault(); document.getElementById("research-main")?.focus(); }}>Skip to workspace</a>
       <Navigation active={route.view} queued={active} result={lastResult.id} />
       <StatusBar runs={runs} onOpenRuns={() => go({ view: "runs" })} onOpenTray={() => setTrayOpen(true)} />
       <dialog id="workspace-queue-tray" aria-labelledby="queue-heading" ref={tray} onClose={() => setTrayOpen(false)}>
-        <button type="button" id="workspace-queue-close" class="workspace-tray-close" onClick={() => tray.current?.close()}>
+        <button type="button" id="workspace-queue-close" className="workspace-tray-close" onClick={() => tray.current?.close()}>
           Close queue
         </button>
         <div id="workspace-queue-content">{trayOpen && <QueuePanel />}</div>
       </dialog>
-      <main id="research-main" tabindex={-1}>
+      <main id="research-main" tabIndex={-1}>
         <header>
-          <span class="eyebrow">Research / {route.view === "build" ? "Strategy workbench" : route.view === "runs" ? "Runs & saved" : "Result review"}</span>
-          <span class="pill">{pill}</span>
+          <span className="eyebrow">Research / {route.view === "build" ? "Strategy workbench" : route.view === "runs" ? "Runs & saved" : "Result review"}</span>
+          <span className="pill">{pill}</span>
         </header>
         <Build visible={route.view === "build"} setPill={setPill} />
         <Runs visible={route.view === "runs"} queue={!trayOpen && <QueuePanel />} />

@@ -35,7 +35,7 @@ export function Holdings({ run, periods, holdings, attributions }: { run: RunRow
           ))}
         </select>
       </label>
-      <p id="schedule-sector-note" class="hint">
+      <p id="schedule-sector-note" className="hint">
         {selection.sector === undefined ? "Original selected stocks; ranks and weights are unchanged." : `Sector filter: ${selection.sector}. Ranks and weights remain those of the whole original book.`}
       </p>
       <details id="schedule-attribution-disclosure">
@@ -46,8 +46,8 @@ export function Holdings({ run, periods, holdings, attributions }: { run: RunRow
           {attributions.state === "done" && <Attribute attribution={attributions.value.find((row) => row.period === selection.period)} />}
         </div>
       </details>
-      {holdings.state === "loading" && <p class="hint">Reading the holdings…</p>}
-      {holdings.state === "failed" && <p class="screen-message warning">{holdings.failure.message}</p>}
+      {holdings.state === "loading" && <p className="hint">Reading the holdings…</p>}
+      {holdings.state === "failed" && <p className="screen-message warning">{holdings.failure.message}</p>}
       {holdings.state === "done" && <Table run={run} holdings={holdings.value} period={period} sector={selection.sector} rank={rank} />}
     </div>
   );
@@ -57,7 +57,7 @@ function Table({ run, holdings, period, sector, rank }: { run: RunRow; holdings:
   const rows = holdings.holdings.filter((holding) => sector === undefined || holding.sector === sector);
   return (
     <ScrollTable kind="latest-table">
-      <table id="schedule-stock-table" class="stock-table">
+      <table id="schedule-stock-table" className="stock-table">
         <thead>
           <tr>
             <th>Rank</th>
@@ -76,7 +76,7 @@ function Table({ run, holdings, period, sector, rank }: { run: RunRow; holdings:
           ))}
           {!rows.length && (
             <tr>
-              <td colspan={8}>{period ? "No matching stocks in this period." : "This trial has no such period."}</td>
+              <td colSpan={8}>{period ? "No matching stocks in this period." : "This trial has no such period."}</td>
             </tr>
           )}
         </tbody>
@@ -100,7 +100,7 @@ function Holding({ run, holding, steps, display }: { run: RunRow; holding: Joine
       <td>{holding.rank}</td>
       <td>
         <strong>{holding.symbol}</strong>
-        <small class="holding-company">{holding.name}</small>
+        <small className="holding-company">{holding.name}</small>
       </td>
       <td>{holding.sector}</td>
       <td>{percent(holding.weight)}</td>
@@ -129,7 +129,7 @@ function Attribute({ attribution }: { attribution: Attribution | undefined }) {
   return (
     <>
       <h3>Top 10 contributors</h3>
-      <div class="contribution-pies">
+      <div className="contribution-pies">
         <Pie slices={slices(1, attribution.other_gains)} total={attribution.gains} sign={1} />
         <Pie slices={slices(-1, attribution.other_losses)} total={attribution.losses} sign={-1} />
       </div>

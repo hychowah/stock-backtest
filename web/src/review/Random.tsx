@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useState } from "react";
 import type { RunRow } from "../api/RunRow.ts";
 import type { TrialRow } from "../api/TrialRow.ts";
 import type { TrialsReply } from "../api/TrialsReply.ts";
@@ -42,7 +42,7 @@ export function Random({ run, trials, explored, measure: [measure, setMeasure] }
   return (
     <div id="robustness-results">
       <Curve id={run.id} />
-      <div class="review-heading">
+      <div className="review-heading">
         <h3>Return distribution for this seed</h3>
         <label>
           Return measure{" "}
@@ -56,13 +56,13 @@ export function Random({ run, trials, explored, measure: [measure, setMeasure] }
         </label>
       </div>
       {explored && (
-        <p id="robustness-scope" class="screen-message warning" role="status">
+        <p id="robustness-scope" className="screen-message warning" role="status">
           Explore selection: {explored.start} → {explored.end} · ranks {explored.rank_from}–{explored.rank_to}. The chart and tables below show this temporary selection. The headline shows the original result. Select Reset to original in Explore to restore them.
         </p>
       )}
       <Distribution measure={measure} trials={shown.trials} statistics={shown.statistics} seed={run.schedule.seed} />
       <h3>Distribution across complete trials</h3>
-      <p id="robustness-description" class="hint">
+      <p id="robustness-description" className="hint">
         {count("completed")} trials · {count("valid")} complete, {count("incomplete")} incomplete · {count("unique_schedules")} distinct schedules · {count("beat_spy")}/{count("valid")} complete trials beat paired SPY.
       </p>
       <ScrollTable kind="latest-table">
@@ -111,12 +111,12 @@ export function Random({ run, trials, explored, measure: [measure, setMeasure] }
       <button id="robustness-inspect" type="button" onClick={() => select({ trial: inspect, tab: "returns" })}>
         Show stocks and period returns
       </button>
-      <details class="how-it-works">
+      <details className="how-it-works">
         <summary>How to read this</summary>
-        <p class="hint">
+        <p className="hint">
           Return distribution: bars show observed trial counts. Strategy and paired SPY use the same bins and axes. Dashed bell curves are normal fits, not evidence that returns are normally distributed. They are not confidence intervals.
         </p>
-        <p class="hint">Percentiles use linear interpolation. Std. dev. describes the sampled scenarios. Incomplete trials are listed in the trial table and excluded from both paired summaries.</p>
+        <p className="hint">Percentiles use linear interpolation. Std. dev. describes the sampled scenarios. Incomplete trials are listed in the trial table and excluded from both paired summaries.</p>
       </details>
     </div>
   );

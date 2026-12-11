@@ -1,3 +1,4 @@
+import { NumberInput } from "./NumberInput.tsx";
 import { PRESETS, type ScheduleForm } from "../draft.ts";
 
 /** Dates and frequency, for a dated test: the window inside the market's
@@ -20,19 +21,19 @@ export function Dates({ hidden, form, sessions, change }: {
     if (Number.isSafeInteger(typed) && typed >= least) change({ [key]: typed });
   };
   return (
-    <section id="schedule-controls" class="extra-filters" aria-labelledby="schedule-title" hidden={hidden}>
-      <div class="section-heading">
+    <section id="schedule-controls" className="extra-filters" aria-labelledby="schedule-title" hidden={hidden}>
+      <div className="section-heading">
         <h3 id="schedule-title">Dates and frequency</h3>
-        <p class="hint">Dates roll to the next cached session of the selected market. All returns use USD and compare with SPY.</p>
+        <p className="hint">Dates roll to the next cached session of the selected market. All returns use USD and compare with SPY.</p>
       </div>
-      <div class="schedule-row">
+      <div className="schedule-row">
         <label>
           First trade date
-          <input id="trade-start" type="date" disabled={hidden} min={sessions?.first} max={sessions?.last} value={form.start} onInput={(event) => change({ start: event.currentTarget.value })} />
+          <input id="trade-start" type="date" disabled={hidden} min={sessions?.first} max={sessions?.last} value={form.start} onChange={(event) => change({ start: event.currentTarget.value })} />
         </label>
         <label>
           End / mark date
-          <input id="trade-end" type="date" disabled={hidden} min={sessions?.first} max={sessions?.last} value={form.end || sessions?.last || ""} onInput={(event) => change({ end: event.currentTarget.value })} />
+          <input id="trade-end" type="date" disabled={hidden} min={sessions?.first} max={sessions?.last} value={form.end || sessions?.last || ""} onChange={(event) => change({ end: event.currentTarget.value })} />
         </label>
         <label>
           Rebalance frequency
@@ -45,15 +46,15 @@ export function Dates({ hidden, form, sessions, change }: {
           </select>
         </label>
         <div id="calendar-controls">
-          <label class="check">
+          <label className="check">
             <input id="calendar-custom" type="checkbox" disabled={noInterval} checked={form.custom} onChange={(event) => change({ custom: event.currentTarget.checked })} /> Custom week/month interval
           </label>
           <div id="calendar-interval" hidden={!form.custom}>
-            <label class="narrow">
+            <label className="narrow">
               Interval count
-              <input id="calendar-count" type="number" min={1} max={form.unit === "week" ? 104 : 24} step={1} required disabled={!form.custom || noInterval} value={form.count} onInput={whole("count", 1)} />
+              <NumberInput id="calendar-count" min={1} max={form.unit === "week" ? 104 : 24} step={1} required disabled={!form.custom || noInterval} value={form.count} onChange={whole("count", 1)} />
             </label>
-            <label class="narrow">
+            <label className="narrow">
               Interval unit
               <select id="calendar-unit" disabled={noInterval} value={form.unit} onChange={(event) => change({ unit: event.currentTarget.value as "week" | "month" })}>
                 <option value="week">Weeks</option>
@@ -63,8 +64,8 @@ export function Dates({ hidden, form, sessions, change }: {
           </div>
         </div>
       </div>
-      <div class="schedule-row">
-        <label class="wide">
+      <div className="schedule-row">
+        <label className="wide">
           Date testing
           <select id="date-testing" disabled={hidden} value={form.testing} onChange={(event) => change({ testing: event.currentTarget.value as ScheduleForm["testing"] })}>
             <option value="single">One fixed schedule</option>
@@ -73,38 +74,38 @@ export function Dates({ hidden, form, sessions, change }: {
           </select>
         </label>
         <div id="random-controls" hidden={form.testing !== "random"}>
-          <label class="narrow">
+          <label className="narrow">
             Random trials
-            <input id="random-trials" type="number" min={1} step={1} required disabled={!random} value={form.trials} onInput={whole("trials", 1)} />
+            <NumberInput id="random-trials" min={1} step={1} required disabled={!random} value={form.trials} onChange={whole("trials", 1)} />
           </label>
-          <details class="random-advanced">
+          <details className="random-advanced">
             <summary>Advanced: repeat the same random dates</summary>
-            <div class="schedule-row">
-              <label class="check">
+            <div className="schedule-row">
+              <label className="check">
                 <input id="repeat-random" type="checkbox" disabled={!random} checked={form.repeat} onChange={(event) => change({ repeat: event.currentTarget.checked })} /> Repeat the same dates
               </label>
               <label>
                 Random date set
-                <input id="random-seed" type="number" min={0} max={4294967295} step={1} required disabled={!random || !form.repeat} value={form.seed} onInput={whole("seed", 0)} />
+                <NumberInput id="random-seed" min={0} max={4294967295} step={1} required disabled={!random || !form.repeat} value={form.seed} onChange={whole("seed", 0)} />
               </label>
             </div>
-            <p class="hint">
+            <p className="hint">
               Fresh random dates are picked on every run by default. Enable repeat mode to compare strategies on identical dates, or enter a previous result’s date-set number.
             </p>
           </details>
         </div>
       </div>
-      <details class="how-it-works">
+      <details className="how-it-works">
         <summary>How this works</summary>
-        <p class="hint">
+        <p className="hint">
           The final mark rolls back to a cached session. SPY is the S&amp;P 500 total-return proxy. For HK/Japan, its comparison uses the latest completed US close available at the local close.
           Month-end dates keep the original day anchor. Equal weights reset at each rebalance.
         </p>
-        <p class="hint">
+        <p className="hint">
           Random testing samples one trading date independently inside each rebalance block for every trial. Trial count defaults to 24 and is configurable (at least 1). Each run draws fresh dates;
           repeating a date set is optional under Advanced. Actual holding intervals vary around the selected frequency; both strategy and paired SPY hold cash until the first sampled trade.
         </p>
-        <p class="hint">Custom week/month interval: weeks support 1–104. Months support 1–24. Clear this option to use the frequency preset.</p>
+        <p className="hint">Custom week/month interval: weeks support 1–104. Months support 1–24. Clear this option to use the frequency preset.</p>
       </details>
     </section>
   );

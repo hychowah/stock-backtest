@@ -21,18 +21,18 @@ export const sectorColor = (sectors: readonly string[], sector: string) => COLOR
 export function SectorBars({ bars, sectors, chosen, selected, thin, onPick }: { bars: SectorBar[]; sectors: readonly string[]; chosen: string | undefined; selected?: number; thin: boolean; onPick: (key: number) => void }) {
   const step = Math.max(1, Math.ceil(bars.length / 12));
   return (
-    <div id="sector-chart" style={`min-width:${Math.max(280, bars.length * 24)}px`}>
+    <div id="sector-chart" style={{ minWidth: Math.max(280, bars.length * 24) }}>
       {bars.map((bar) => (
-        <button key={bar.key} type="button" class={"sector-bar " + (bar.key === selected ? "selected" : "")} data-sector-bar={bar.key} aria-label={`${bar.text} · inspect selections`} onClick={() => onPick(bar.key)}>
-          <span class="sector-stack">
+        <button key={bar.key} type="button" className={"sector-bar " + (bar.key === selected ? "selected" : "")} data-sector-bar={bar.key} aria-label={`${bar.text} · inspect selections`} onClick={() => onPick(bar.key)}>
+          <span className="sector-stack">
             {bar.weights
               .filter((part) => part.weight > 0)
               .map((part) => (
-                <span key={part.sector} class={"sector-segment " + (chosen !== undefined && chosen !== part.sector ? "dimmed" : "")} style={`height:${part.weight * 100}%;background:${sectorColor(sectors, part.sector)}`} title={`${part.sector} ${percent(part.weight)}`} />
+                <span key={part.sector} className={"sector-segment " + (chosen !== undefined && chosen !== part.sector ? "dimmed" : "")} style={{ height: `${part.weight * 100}%`, background: sectorColor(sectors, part.sector) }} title={`${part.sector} ${percent(part.weight)}`} />
               ))}
-            {bar.cash > 0 && <span class="sector-segment sector-cash" style={`height:${bar.cash * 100}%`} title={`Cash ${percent(bar.cash)}`} />}
+            {bar.cash > 0 && <span className="sector-segment sector-cash" style={{ height: `${bar.cash * 100}%` }} title={`Cash ${percent(bar.cash)}`} />}
           </span>
-          <span class="sector-bar-label">{thin ? (bar.key % step === 0 || bar.key === 1 ? bar.text.slice(0, 10) : "·") : bar.key}</span>
+          <span className="sector-bar-label">{thin ? (bar.key % step === 0 || bar.key === 1 ? bar.text.slice(0, 10) : "·") : bar.key}</span>
         </button>
       ))}
     </div>

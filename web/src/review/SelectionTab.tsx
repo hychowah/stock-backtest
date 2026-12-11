@@ -1,5 +1,4 @@
-import type { ComponentChildren } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SectorShare } from "../api/SectorShare.ts";
 import type { SectorsReply } from "../api/SectorsReply.ts";
 import type { RunRow } from "../api/RunRow.ts";
@@ -42,11 +41,11 @@ export function SelectionTab({ run, trials, view: [view, setView] }: { run: RunR
     select({ trial: Number(value), sector: selection.sector });
   };
   return (
-    <section id="sector-view" class="panel" aria-labelledby="sector-heading">
-      <div class="toolbar">
+    <section id="sector-view" className="panel" aria-labelledby="sector-heading">
+      <div className="toolbar">
         <div>
           <h2 id="sector-heading">What does this strategy select?</h2>
-          <p class="hint">Compare sector allocations, then inspect the original trial and stocks.</p>
+          <p className="hint">Compare sector allocations, then inspect the original trial and stocks.</p>
         </div>
         <label>
           Review scope
@@ -69,9 +68,9 @@ export function SelectionTab({ run, trials, view: [view, setView] }: { run: RunR
       ) : (
         <AllTrials run={run} trials={trials} across={all.value} />
       )}
-      <details class="sector-method">
+      <details className="sector-method">
         <summary>How sector weights are calculated</summary>
-        <p class="hint">
+        <p className="hint">
           Each stock has equal weight at entry. Divide the sector's stock count by the actual book size. Average rebalances within each trial, then average complete trials equally. Empty books count as cash. Missing labels remain Unavailable and stay in the denominator. These are entry allocations, not daily
           exposure or one combined portfolio. Labels are those recorded in the original result.
         </p>
@@ -104,7 +103,7 @@ type View = {
  *  legend and the mix rows, then `children`. A legend entry or a mix row sets
  *  the chosen sector in the shared selection, or clears it when it is the
  *  chosen one. */
-function Body({ view, across, children }: { view: View; across: Across; children: ComponentChildren }) {
+function Body({ view, across, children }: { view: View; across: Across; children: ReactNode }) {
   const { selection, select } = useSelection();
   const chosen = selection.sector;
   const sectors = across.spread.map((row) => row.sector);
@@ -114,54 +113,54 @@ function Body({ view, across, children }: { view: View; across: Across; children
       <p id="sector-message" role="status" aria-live="polite">
         {view.message}
       </p>
-      <p id="sector-insight" class="sector-insight" hidden={!view.insight}>
+      <p id="sector-insight" className="sector-insight" hidden={!view.insight}>
         {view.insight}
       </p>
       <button id="sector-clear" type="button" hidden={chosen === undefined} onClick={() => select({ sector: undefined })}>
         {chosen === undefined ? "Show all sectors" : `Clear ${chosen} filter`}
       </button>
-      <div class="sector-grid">
-        <section class="sector-card">
+      <div className="sector-grid">
+        <section className="sector-card">
           <h3 id="sector-chart-title">{view.chartTitle}</h3>
-          <p id="sector-chart-note" class="hint">
+          <p id="sector-chart-note" className="hint">
             {view.chartNote}
           </p>
-          <div class="sector-chart-scroll" tabindex={0} role="region" aria-label="Sector allocation chart">
+          <div className="sector-chart-scroll" tabIndex={0} role="region" aria-label="Sector allocation chart">
             <SectorBars bars={view.bars} sectors={sectors} chosen={chosen} selected={view.selected} thin={view.thin} onPick={view.onPick} />
           </div>
-          <div id="sector-legend" class="sector-legend">
+          <div id="sector-legend" className="sector-legend">
             {view.legend.map((each) => (
               <button key={each.sector} type="button" aria-pressed={chosen === each.sector} onClick={() => choose(each.sector)}>
-                <i style={`background:${sectorColor(sectors, each.sector)}`} />
+                <i style={{ background: sectorColor(sectors, each.sector) }} />
                 {each.sector}
               </button>
             ))}
             <span>
-              <i class="sector-cash" />
+              <i className="sector-cash" />
               Cash
             </span>
           </div>
         </section>
-        <section class="sector-card">
+        <section className="sector-card">
           <h3 id="sector-mix-title">{view.mixTitle}</h3>
-          <p id="sector-mix-note" class="hint">
+          <p id="sector-mix-note" className="hint">
             {view.mixNote}
           </p>
           <div id="sector-mix">
             {view.mix.map((each) => (
-              <button key={each.sector} type="button" class="sector-mix-row" aria-pressed={chosen === each.sector} onClick={() => choose(each.sector)}>
+              <button key={each.sector} type="button" className="sector-mix-row" aria-pressed={chosen === each.sector} onClick={() => choose(each.sector)}>
                 <span>
-                  <i style={`background:${sectorColor(sectors, each.sector)}`} />
+                  <i style={{ background: sectorColor(sectors, each.sector) }} />
                   {each.sector}
                   <small>{each.note}</small>
                   <strong>{percent(each.mean)}</strong>
                 </span>
-                <span class="sector-track">
-                  <span style={`width:${each.mean * 100}%;background:${sectorColor(sectors, each.sector)}`} />
+                <span className="sector-track">
+                  <span style={{ width: `${each.mean * 100}%`, background: sectorColor(sectors, each.sector) }} />
                 </span>
               </button>
             ))}
-            {view.mixFoot && <p class="hint">{view.mixFoot}</p>}
+            {view.mixFoot && <p className="hint">{view.mixFoot}</p>}
           </div>
         </section>
       </div>
@@ -219,7 +218,7 @@ function AllTrials({ run, trials, across }: { run: RunRow; trials: TrialsReply; 
   };
   return (
     <Body view={view} across={across}>
-      <div id="sector-trials-wrap" class="latest-table" tabindex={0} role="region" aria-label="Sector allocation by trial">
+      <div id="sector-trials-wrap" className="latest-table" tabIndex={0} role="region" aria-label="Sector allocation by trial">
         <table>
           <thead>
             <tr>
@@ -310,7 +309,7 @@ function OneTrial({ run, trials, across, view: [state, setState] }: { run: RunRo
   };
   return (
     <Body view={view} across={across}>
-      <div id="sector-period-controls" class="run-controls">
+      <div id="sector-period-controls" className="run-controls">
         <button type="button" id="sector-period-back" disabled={current === rows[0]?.period} onClick={() => select({ period: current - 1 })}>
           Previous rebalance
         </button>

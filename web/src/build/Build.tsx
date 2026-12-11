@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Market } from "../api/Market.ts";
 import type { ScreenBody } from "../api/ScreenBody.ts";
 import { type ApiFailure, client } from "../client.ts";
@@ -179,8 +179,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
 
   return (
     <section id="workspace-builder" hidden={!visible}>
-      <div class="studio-heading"><div><span class="eyebrow">A clearer view of value</span><h1>Build your conviction.</h1><p>Shape your universe. Find the value. Put it to the test.</p></div></div>
-      <div class="mode-switch" role="group" aria-label="Screening view" style={{ "--mode": latest ? 0 : 1 }}>
+      <div className="studio-heading"><div><span className="eyebrow">A clearer view of value</span><h1>Build your conviction.</h1><p>Shape your universe. Find the value. Put it to the test.</p></div></div>
+      <div className="mode-switch" role="group" aria-label="Screening view" style={{ "--mode": latest ? 0 : 1 } as CSSProperties}>
         <button id="mode-latest" type="button" aria-pressed={latest ? "true" : "false"} onClick={() => mode("latest")}>
           Latest stock picks
         </button>{" "}
@@ -188,8 +188,8 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
           Historical backtest
         </button>
       </div>
-      <div class={latest ? "builder-layout" : ""}>
-      <section class="panel strategy-panel" aria-labelledby="strategy-heading">
+      <div className={latest ? "builder-layout" : ""}>
+      <section className="panel strategy-panel" aria-labelledby="strategy-heading">
         <form
           id="strategy-form"
           ref={form}
@@ -200,12 +200,12 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
             if (latest && !screening) screenNow(request, key);
           }}
         >
-          <div class="toolbar">
+          <div className="toolbar">
             <div>
-              <span class="eyebrow">Strategy builder</span>
+              <span className="eyebrow">Strategy builder</span>
               <h2 id="strategy-heading">{heading}</h2>
             </div>
-            <div class="strategy-actions">
+            <div className="strategy-actions">
               <button
                 type="button"
                 id="reset-strategy"
@@ -216,29 +216,29 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
               >
                 Reset strategy
               </button>
-              <button type="submit" id="run-screen" class="primary" hidden={!latest} disabled={screening} aria-busy={screening}>
+              <button type="submit" id="run-screen" className="primary" hidden={!latest} disabled={screening} aria-busy={screening}>
                 {screening ? "Screening…" : "Screen latest"}
               </button>
               <span id="queue-controls" hidden={latest}>
                 <input
                   id="queue-name"
                   type="text"
-                  maxlength={120}
+                  maxLength={120}
                   aria-label="Test name (optional)"
                   placeholder={testName || "Test name (optional)"}
                   value={draft.name}
-                  onInput={(event) => {
+                  onChange={(event) => {
                     const name = event.currentTarget.value;
                     changeDraft((current) => ({ ...current, name }));
                   }}
                   onKeyDown={(event) => {
                     // Enter adds the test, as the button does; it never submits the form.
-                    if (event.key !== "Enter" || event.isComposing) return;
+                    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
                     event.preventDefault();
                     void add();
                   }}
                 />
-                <button type="button" id="queue-add" class="primary" disabled={busy} aria-busy={busy} onClick={() => void add()}>
+                <button type="button" id="queue-add" className="primary" disabled={busy} aria-busy={busy} onClick={() => void add()}>
                   {held ? "Save changes" : "Add to queue"}
                 </button>
                 <button type="button" id="queue-cancel-edit" hidden={!held} disabled={busy} onClick={() => void cancel()}>
@@ -250,15 +250,15 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
               </span>
             </div>
           </div>
-          <p id="queue-builder-status" class="hint" role="status" aria-live="polite" hidden={!held && !message}>
-            <span id="queue-add-status" class={message?.failed ? "backtest-failed" : "hint"}>
+          <p id="queue-builder-status" className="hint" role="status" aria-live="polite" hidden={!held && !message}>
+            <span id="queue-add-status" className={message?.failed ? "backtest-failed" : "hint"}>
               {message?.text}
             </span>{" "}
             <span id="queue-edit-note">
               {held ? `Editing “${held.run.name}”. Edit the strategy controls in Historical backtest mode. Then select Save changes to release this test, or Cancel edit to keep its previous settings.` : ""}
             </span>
           </p>
-          <div class="builder-options">
+          <div className="builder-options">
             <label>
               Market
               <select id="stock-market" value={draft.market} onChange={(event) => {
@@ -273,7 +273,7 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
               </select>
             </label>
             <span id="auto-run-controls" hidden={!latest}>
-              <label class="check">
+              <label className="check">
                 <input type="checkbox" id="auto-run" checked={draft.autoRun} onChange={(event) => {
                     const autoRun = event.currentTarget.checked;
                     changeDraft((current) => ({ ...current, autoRun }));
@@ -286,7 +286,7 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
           <p id="screen-error" role="alert">
             {dataProblem || (latest && screenError && screenError + (reply ? " The previous result remains displayed." : ""))}
           </p>
-          <p id="screen-status" class={"screen-message" + (shortOf ? " warning" : "")} aria-live="polite" hidden={!latest}>
+          <p id="screen-status" className={"screen-message" + (shortOf ? " warning" : "")} aria-live="polite" hidden={!latest}>
             {reply
               ? shortOf
                 ? `Only ${reply.picks.length} picks are available for the requested ${to - from + 1} ranks on ${reply.day}.`
@@ -297,7 +297,7 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
       </section>
       {latest && <SelectionLens screen={screen} stale={stale} screening={screening}/>}
       </div>
-      <p id="results-state" class={"screen-message" + (stale || missing ? " warning" : "")} role="status" aria-live="polite" hidden={!latest}>
+      <p id="results-state" className={"screen-message" + (stale || missing ? " warning" : "")} role="status" aria-live="polite" hidden={!latest}>
         {stale
           ? "Settings changed — displayed results do not match the current settings. Select Screen latest to update them. Downloads still use the displayed results."
           : missing
@@ -305,11 +305,11 @@ export function Build({ visible, setPill }: { visible: boolean; setPill: (text: 
             : ""}
       </p>
       <Latest screen={screen} stale={stale} hidden={!latest} />
-      <p id="screen-coverage" class="result-note" hidden={!latest}>
+      <p id="screen-coverage" className="result-note" hidden={!latest}>
         {reply ? `${marketName(reply.market)} · USD values. Latest cached session: ${reply.day}. ` : ""}FMP historical observations only; coverage is incomplete. Available financial statements may
         include later revisions. Provider prices and corporate-action adjustments can contain errors.
       </p>
-      <p id="range-note" class="result-note" aria-live="polite" hidden={!latest}>
+      <p id="range-note" className="result-note" aria-live="polite" hidden={!latest}>
         {reply ? `Latest picks · ${reply.day} · Ranks ${from}–${to}, equal weight. No holding returns or future performance are used in this list.` : ""}
       </p>
     </section>

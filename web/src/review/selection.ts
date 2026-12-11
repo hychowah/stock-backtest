@@ -1,5 +1,4 @@
-import { createContext } from "preact";
-import { useContext } from "preact/hooks";
+import { createContext, useContext } from "react";
 
 /** The tabs of the result page. Settings is a tab on a narrow window only,
  *  where the settings panel does not fit beside the result. */

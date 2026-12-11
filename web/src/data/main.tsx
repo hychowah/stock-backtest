@@ -1,6 +1,6 @@
 import "../../styles/theme.css";
 import "../../styles/data-panel.css";
-import { render } from "preact";
+import { createRoot } from "react-dom/client";
 import { DataPage } from "./DataPage.tsx";
 
-render(<DataPage />, document.body);
+createRoot(document.getElementById("root")!).render(<DataPage />);

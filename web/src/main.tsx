@@ -7,7 +7,7 @@ import "../styles/variable-workspace.css";
 import "../styles/filter-picker.css";
 import "../styles/workspaces.css";
 import "../styles/sector-view.css";
-import { render } from "preact";
+import { createRoot } from "react-dom/client";
 import { Shell } from "./shell/Shell.tsx";
 
-render(<Shell />, document.body);
+createRoot(document.getElementById("root")!).render(<Shell />);

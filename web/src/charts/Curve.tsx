@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "preact/hooks";
+import { type PointerEvent, useId, useMemo, useState } from "react";
 import type { CurveReply } from "../api/CurveReply.ts";
 import { bandPath, dayTicks, dayTime, dollarTicks, linePath, logAxis, nearest } from "../chart.ts";
 import { client } from "../client.ts";
@@ -31,14 +31,14 @@ export function Curve({ id, trial }: { id: number; trial?: number }) {
   return (
     <div id={"curve-" + name}>
       <h3>Value of $1 day by day</h3>
-      <p class="hint">{hint}</p>
-      <div style="overflow-x:auto">
+      <p className="hint">{hint}</p>
+      <div style={{ overflowX: "auto" }}>
         {read.state === "done" ? (
           <CurveChart key={`${id}-${trial ?? 0}`} name={name} reply={read.value} />
         ) : (
           <>
-            <svg id={`curve-${name}-chart`} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Value of $1" style="min-width:640px" />
-            <p id={`curve-${name}-readout`} class="hint">
+            <svg id={`curve-${name}-chart`} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Value of $1" style={{ minWidth: 640 }} />
+            <p id={`curve-${name}-readout`} className="hint">
               {read.state === "failed" ? read.failure.message : ""}
             </p>
           </>
@@ -85,26 +85,26 @@ function CurveChart({ name, reply }: { name: string; reply: CurveReply }) {
       return `${day} · Strategy ${format(row.strategy, "usd")} · SPY ${format(row.spy, "usd")}`;
     };
     const plot = <>
-        <defs><clipPath id={reveal}><rect class="curve-reveal" width={WIDTH} height={HEIGHT}/></clipPath></defs>
+        <defs><clipPath id={reveal}><rect className="curve-reveal" width={WIDTH} height={HEIGHT}/></clipPath></defs>
         {dollarTicks(axis.low, axis.high).map((value) => (
           <g key={value}>
             <line x1={LEFT} x2={RIGHT} y1={axis.at(value)} y2={axis.at(value)} stroke={value === 1 ? "#9aa8a4" : "#e3e8e1"} />
-            <text x={LEFT - 8} y={axis.at(value) + 4} text-anchor="end" font-size="16">
+            <text x={LEFT - 8} y={axis.at(value) + 4} textAnchor="end" fontSize="16">
               {axisDollars(value)}
             </text>
           </g>
         ))}
         {dayTicks(first, last).map((tick) => (
-          <text key={tick.time} x={x(tick.time)} y={BOTTOM + 28} text-anchor="middle" font-size="16">
+          <text key={tick.time} x={x(tick.time)} y={BOTTOM + 28} textAnchor="middle" fontSize="16">
             {tick.label}
           </text>
         ))}
-        {band && <path clip-path={`url(#${reveal})`} d={bandPath(points(band.map((row) => row.highest)), points(band.map((row) => row.lowest)))} fill={STRATEGY} opacity=".16" />}
+        {band && <path clipPath={`url(#${reveal})`} d={bandPath(points(band.map((row) => row.highest)), points(band.map((row) => row.lowest)))} fill={STRATEGY} opacity=".16" />}
         {lines.map((line, j) => (
           <g key={line.label}>
-            <path clip-path={`url(#${reveal})`} d={linePath(points(line.values))} fill="none" stroke={line.color} stroke-width="2.5" />
-            <line x1={LEFT + j * 240} x2={LEFT + 24 + j * 240} y1="18" y2="18" stroke={line.color} stroke-width="3" />
-            <text x={LEFT + 32 + j * 240} y="24" font-size="17">
+            <path clipPath={`url(#${reveal})`} d={linePath(points(line.values))} fill="none" stroke={line.color} strokeWidth="2.5" />
+            <line x1={LEFT + j * 240} x2={LEFT + 24 + j * 240} y1="18" y2="18" stroke={line.color} strokeWidth="3" />
+            <text x={LEFT + 32 + j * 240} y="24" fontSize="17">
               {line.label}
             </text>
           </g>
@@ -112,7 +112,7 @@ function CurveChart({ name, reply }: { name: string; reply: CurveReply }) {
         {band && (
           <>
             <rect x={LEFT + lines.length * 240} y="11" width="24" height="14" fill={STRATEGY} opacity=".16" />
-            <text x={LEFT + 32 + lines.length * 240} y="24" font-size="17">
+            <text x={LEFT + 32 + lines.length * 240} y="24" fontSize="17">
               Lowest to highest trial
             </text>
           </>
@@ -123,8 +123,8 @@ function CurveChart({ name, reply }: { name: string; reply: CurveReply }) {
   const [selected, setSelected] = useState(days.length - 1);
   const [hover, setHover] = useState<number | null>(null);
   const at = hover ?? selected;
-  const point = (event: PointerEvent) => {
-    const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
+  const point = (event: PointerEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
     const time = first + ((((event.clientX - box.left) / box.width) * WIDTH - LEFT) / (RIGHT - LEFT)) * span;
     setHover(nearest(times, time));
   };
@@ -137,19 +137,19 @@ function CurveChart({ name, reply }: { name: string; reply: CurveReply }) {
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label={label}
-        style="min-width:640px"
+        style={{ minWidth: 640 }}
         onPointerMove={point}
         onPointerLeave={() => setHover(null)}
       >
         {plot}
-        <line id={`curve-${name}-marker`} x1={marker} x2={marker} y1={TOP} y2={BOTTOM} stroke="#7a8a86" stroke-dasharray="3 3" />
+        <line id={`curve-${name}-marker`} x1={marker} x2={marker} y1={TOP} y2={BOTTOM} stroke="#7a8a86" strokeDasharray="3 3" />
       </svg>
-      <p id={`curve-${name}-readout`} class="hint">
+      <p id={`curve-${name}-readout`} className="hint">
         {readout(at)}
       </p>
-      <label class="curve-timeline">Explore the timeline
+      <label className="curve-timeline">Explore the timeline
         <input type="range" aria-label="Chart date" aria-valuetext={days[at]} min={0} max={days.length - 1} value={at}
-          onInput={(event) => { setHover(null); setSelected(Number(event.currentTarget.value)); }}/>
+          onChange={(event) => { setHover(null); setSelected(Number(event.currentTarget.value)); }}/>
       </label>
     </>
   );

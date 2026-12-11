@@ -60,7 +60,7 @@ export function Distribution({ measure, trials, statistics, seed }: { measure: M
           <Marks bins={bins} series={series} write={write} title={`${AXIS_LABEL[measure]} distribution for seed ${seed ?? "not recorded"}`} axis={AXIS_LABEL[measure]} />
         )}
       </ScrollChart>
-      <p id="robustness-chart-note" class="hint">
+      <p id="robustness-chart-note" className="hint">
         {note}
       </p>
     </>
@@ -80,7 +80,7 @@ function Marks({ bins, series, write, title, axis }: { bins: Histogram; series: 
       {evenTicks(0, top, 4).map((count) => (
         <g key={count}>
           <line x1="70" x2="950" y1={y(count)} y2={y(count)} stroke="#dce3e8" />
-          <text x="58" y={y(count) + 4} text-anchor="end" font-size="12">
+          <text x="58" y={y(count) + 4} textAnchor="end" fontSize="12">
             {count.toFixed(1)}
           </text>
         </g>
@@ -88,12 +88,12 @@ function Marks({ bins, series, write, title, axis }: { bins: Histogram; series: 
       {series.map((s, j) => (
         <g key={s.name}>
           <rect x={70 + j * 400} y="12" width="14" height="14" fill={s.color} />
-          <text x={92 + j * 400} y="24" font-size="13">
+          <text x={92 + j * 400} y="24" fontSize="13">
             {s.name}
             {s.mean === null ? " · no data" : " · mean " + write(s.mean)}
           </text>
           {counts[j]!.map((count, i) => (
-            <rect key={i} tabindex={0} x={x(low + i * width) + 1} y={y(count)} width={880 / counts[j]!.length - 2} height={310 - y(count)} fill={s.color} opacity=".45">
+            <rect key={i} tabIndex={0} x={x(low + i * width) + 1} y={y(count)} width={880 / counts[j]!.length - 2} height={310 - y(count)} fill={s.color} opacity=".45">
               <title>{`${s.name}: ${write(low + i * width)} to ${write(low + (i + 1) * width)}: ${count} trials`}</title>
             </rect>
           ))}
@@ -102,22 +102,22 @@ function Marks({ bins, series, write, title, axis }: { bins: Histogram; series: 
               d={linePath(Array.from({ length: 201 }, (_, i) => [x(low + ((high - low) * i) / 200), y(normalCount(low + ((high - low) * i) / 200, s.mean!, s.stddev!, s.values.length, width))] as const))}
               fill="none"
               stroke={s.color}
-              stroke-width="3"
-              stroke-dasharray="7 4"
+              strokeWidth="3"
+              strokeDasharray="7 4"
             />
           ) : null}
-          {s.mean !== null && <line x1={x(s.mean)} x2={x(s.mean)} y1="60" y2="310" stroke={s.color} stroke-dasharray="3 4" />}
+          {s.mean !== null && <line x1={x(s.mean)} x2={x(s.mean)} y1="60" y2="310" stroke={s.color} strokeDasharray="3 4" />}
         </g>
       ))}
       {evenTicks(low, high, 5).map((value) => (
-        <text key={value} x={x(value)} y="335" text-anchor="middle" font-size="12">
+        <text key={value} x={x(value)} y="335" textAnchor="middle" fontSize="12">
           {write(value)}
         </text>
       ))}
-      <text x="510" y="370" text-anchor="middle" font-size="14">
+      <text x="510" y="370" textAnchor="middle" fontSize="14">
         {axis}
       </text>
-      <text transform="translate(18,180) rotate(-90)" text-anchor="middle" font-size="14">
+      <text transform="translate(18,180) rotate(-90)" textAnchor="middle" fontSize="14">
         Trial count
       </text>
     </>

@@ -20,7 +20,7 @@ export function PeriodBars({ periods }: { periods: PeriodRow[] }) {
     <ScrollChart id="schedule-chart" viewBox="0 0 1200 370" label="Custom schedule period returns">
       <line x1={LEFT} x2={LEFT + WIDTH} y1={y(0)} y2={y(0)} stroke="#acb8c5" />
       {evenTicks(low, high, 4).map((value) => (
-        <text key={value} x={LEFT - 5} y={y(value) + 4} text-anchor="end" font-size="11">
+        <text key={value} x={LEFT - 5} y={y(value) + 4} textAnchor="end" fontSize="11">
           {percent(value)}
         </text>
       ))}
@@ -37,13 +37,13 @@ export function PeriodBars({ periods }: { periods: PeriodRow[] }) {
             ).map(([value, offset, color, who]) => {
               const text = `${period.entry} → ${period.exit} · ${who} ${percent(value)}`;
               return (
-                <rect key={who} x={x + offset} y={Math.min(y(0), y(value))} width={width} height={Math.max(1, Math.abs(y(value) - y(0)))} fill={color} tabindex={0} aria-label={text}>
+                <rect key={who} x={x + offset} y={Math.min(y(0), y(value))} width={width} height={Math.max(1, Math.abs(y(value) - y(0)))} fill={color} tabIndex={0} aria-label={text}>
                   <title>{text}</title>
                 </rect>
               );
             })}
             {i % every === 0 && (
-              <text x={x} y="315" font-size="10" transform={`rotate(-35 ${x} 315)`}>
+              <text x={x} y="315" fontSize="10" transform={`rotate(-35 ${x} 315)`}>
                 {period.entry}
               </text>
             )}

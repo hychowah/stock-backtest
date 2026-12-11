@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useState } from "react";
 import type { MarketStatus } from "../api/MarketStatus.ts";
 import type { UpdateState } from "../api/UpdateState.ts";
 import type { UpdateStatus } from "../api/UpdateStatus.ts";
@@ -18,23 +18,23 @@ export function DataPage() {
   return (
     <>
     <Navigation active="data"/>
-    <main class="data-main">
+    <main className="data-main">
       <header>
         <a href="index.html">← Strategy builder</a>
-        <span class="eyebrow">Backtest data</span>
+        <span className="eyebrow">Backtest data</span>
       </header>
-      <div class="studio-heading"><span class="eyebrow">Know what is behind the numbers</span><h1>Good research starts here.</h1></div>
-      <p class="intro">
+      <div className="studio-heading"><span className="eyebrow">Know what is behind the numbers</span><h1>Good research starts here.</h1></div>
+      <p className="intro">
         Backtests and latest picks read the prepared data of each market. Your saved backtests stay unchanged. Returns and filters use USD; all markets compare against SPY total return.
       </p>
-      <section class="panel update-panel" aria-labelledby="update-title">
+      <section className="panel update-panel" aria-labelledby="update-title">
         <h2 id="update-title">Your data</h2>
-        {status.failure && <p id="data-error" class="data-error" role="alert">{status.failure.message}</p>}
-        {status.value === null && !status.failure && <p class="hint">Checking the data…</p>}
+        {status.failure && <p id="data-error" className="data-error" role="alert">{status.failure.message}</p>}
+        {status.value === null && !status.failure && <p className="hint">Checking the data…</p>}
         {status.value && (
           <>
             <Update update={status.value.update} />
-            <div class="market-cards">{status.value.markets.map((market) => <Market key={market.market} status={market} />)}</div>
+            <div className="market-cards">{status.value.markets.map((market) => <Market key={market.market} status={market} />)}</div>
           </>
         )}
       </section>
@@ -50,7 +50,7 @@ function Market({ status }: { status: MarketStatus }) {
   return (
     <section aria-label={marketName(status.market)} data-market={status.market}>
       <h3>{marketName(status.market)}</h3>
-      <div class="data-status">
+      <div className="data-status">
         <div>
           <span>Status</span>
           <strong>{prepared ? "Ready for backtests" : status.raw ? "Not prepared" : "No saved data"}</strong>
@@ -98,7 +98,7 @@ function Update({ update }: { update: UpdateStatus }) {
   }
   return (
     <section aria-label="Update" id="data-update-panel">
-      <div class="data-status">
+      <div className="data-status">
         <div>
           <span>Update</span>
           <strong>{headline(state)}</strong>
@@ -115,8 +115,8 @@ function Update({ update }: { update: UpdateStatus }) {
           </div>
         )}
       </div>
-      <div class="actions">
-        <button type="button" class="primary" disabled={!start.enabled || asking} onClick={() => send(client.startUpdate)}>
+      <div className="actions">
+        <button type="button" className="primary" disabled={!start.enabled || asking} onClick={() => send(client.startUpdate)}>
           {start.label}
         </button>
         {stop && (
@@ -132,7 +132,7 @@ function Update({ update }: { update: UpdateStatus }) {
           </button>
         )}
       </div>
-      {refused?.state === update.state && <p class="data-error" role="alert">{refused.message}</p>}
+      {refused?.state === update.state && <p className="data-error" role="alert">{refused.message}</p>}
       {progress && (
         <>
           <ol id="data-steps" aria-label="Update steps">
@@ -143,20 +143,20 @@ function Update({ update }: { update: UpdateStatus }) {
               </li>
             ))}
           </ol>
-          {progress.error && <p class="data-error" role="alert">{errorNote(progress.error)}</p>}
+          {progress.error && <p className="data-error" role="alert">{errorNote(progress.error)}</p>}
           {progress.failures.length > 0 && (
             <>
-              <ul id="data-failures" class="hint">
+              <ul id="data-failures" className="hint">
                 {progress.failures.map((failure, i) => (
                   <li key={i}>{errorNote(failure)}</li>
                 ))}
               </ul>
-              {progress.failed > progress.failures.length && <p class="hint">The first {progress.failures.length} failed items are listed.</p>}
+              {progress.failed > progress.failures.length && <p className="hint">The first {progress.failures.length} failed items are listed.</p>}
             </>
           )}
         </>
       )}
-      <p class="hint">You can close this page while an update runs. If the update stops, choose Continue update: what it saved is kept.</p>
+      <p className="hint">You can close this page while an update runs. If the update stops, choose Continue update: what it saved is kept.</p>
     </section>
   );
 }

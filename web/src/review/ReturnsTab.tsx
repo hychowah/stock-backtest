@@ -31,7 +31,7 @@ export function ReturnsTab({ run, trials }: { run: RunRow; trials: TrialsReply }
           <h3 id="schedule-trial-title">
             Trial {trial} of {trials.trials.length}
           </h3>
-          <p class="hint">This is one sampled trial. The headline shows all trials. Choose another trial here or under Each sampled trial in Overview.</p>
+          <p className="hint">This is one sampled trial. The headline shows all trials. Choose another trial here or under Each sampled trial in Overview.</p>
           <label>
             Trial{" "}
             <select id="schedule-trial-choice" value={String(trial)} onChange={(event) => select({ trial: Number(event.currentTarget.value) })}>
@@ -46,7 +46,7 @@ export function ReturnsTab({ run, trials }: { run: RunRow; trials: TrialsReply }
             {row.start} → {row.end}
             {run.schedule.every !== undefined && ` · every ${intervalWords(readEvery(run.schedule.every))}`}
           </p>
-          <div class="latest-facts">
+          <div className="latest-facts">
             <span>
               Strategy CAGR<strong id="schedule-cagr">{percent(row.cagr)}</strong>
             </span>
@@ -57,7 +57,7 @@ export function ReturnsTab({ run, trials }: { run: RunRow; trials: TrialsReply }
               Growth of $1<strong id="schedule-growth">{growth(row.growth)}</strong>
             </span>
           </div>
-          <p id="schedule-coverage" class="hint">
+          <p id="schedule-coverage" className="hint">
             {coverageOf(row, undefined)}
           </p>
         </div>

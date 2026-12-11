@@ -23,7 +23,7 @@ export function RunDetails({ id, saved }: { id: number; saved: boolean }) {
       ))}
       {trials && (
         <>
-          <dl class="headline">
+          <dl className="headline">
             {headlineCells(run.schedule, trials).map((cell) => (
               <div key={cell.key}>
                 <dt>{cell.label}</dt>
@@ -31,7 +31,7 @@ export function RunDetails({ id, saved }: { id: number; saved: boolean }) {
               </div>
             ))}
           </dl>
-          <p class="saved-id">Saved ID: {run.id}</p>
+          <p className="saved-id">Saved ID: {run.id}</p>
         </>
       )}
     </>

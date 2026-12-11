@@ -1,5 +1,4 @@
-import { Fragment } from "preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CatalogReply } from "../api/CatalogReply.ts";
 import type { CheckedFormula } from "../api/CheckedFormula.ts";
 import type { Fault } from "../api/Fault.ts";
@@ -293,9 +292,9 @@ function Editor({ request, onEnd }: { request: EditorRequest; onEnd: () => void 
 
   return (
     <dialog id="variable-dialog" aria-labelledby="variable-dialog-title" ref={dialog} onClose={onEnd}>
-      <div class="variable-dialog-head">
+      <div className="variable-dialog-head">
         <h2 id="variable-dialog-title">{request.title}</h2>
-        <div class="variable-head-actions">
+        <div className="variable-head-actions">
           <button type="button" id="variable-favourite" hidden={!saved} aria-pressed={entry?.favourite ? "true" : "false"} onClick={() => void favourite()}>
             {entry?.favourite ? "★ Favourite" : "☆ Favourite"}
           </button>
@@ -307,24 +306,24 @@ function Editor({ request, onEnd }: { request: EditorRequest; onEnd: () => void 
           </button>
         </div>
       </div>
-      <div class="variable-form">
-        <label for="variable-name">Name</label>
+      <div className="variable-form">
+        <label htmlFor="variable-name">Name</label>
         <input
           id="variable-name"
-          maxlength={120}
-          autocomplete="off"
+          maxLength={120}
+          autoComplete="off"
           placeholder="Optional. If empty, the formula is the name."
           value={name}
-          onInput={(event) => setName(event.currentTarget.value)}
+          onChange={(event) => setName(event.currentTarget.value)}
         />
-        <label for="variable-formula">Formula</label>
-        <div class="filter-combo">
+        <label htmlFor="variable-formula">Formula</label>
+        <div className="filter-combo">
           <textarea
             id="variable-formula"
             ref={field}
             rows={2}
-            spellcheck={false}
-            autocomplete="off"
+            spellCheck={false}
+            autoComplete="off"
             // The types allow a textarea only the textbox role; this one is a combobox.
             {...({ role: "combobox" } as object)}
             aria-autocomplete="list"
@@ -333,7 +332,7 @@ function Editor({ request, onEnd }: { request: EditorRequest; onEnd: () => void 
             aria-activedescendant={typing ? `variable-suggestion-${typing.active}` : ""}
             placeholder="For example: Total debt / Enterprise value"
             value={text}
-            onInput={(event) => {
+            onChange={(event) => {
               setText(event.currentTarget.value);
               suggest(event.currentTarget);
             }}
@@ -361,7 +360,7 @@ function Editor({ request, onEnd }: { request: EditorRequest; onEnd: () => void 
           />
           <div
             id="variable-suggestions"
-            class="filter-options"
+            className="filter-options"
             role="listbox"
             aria-label="Suggestions"
             hidden={!typing}
@@ -380,7 +379,7 @@ function Editor({ request, onEnd }: { request: EditorRequest; onEnd: () => void 
             ))}
           </div>
         </div>
-        <div id="variable-check" class="variable-check" data-state={state}>
+        <div id="variable-check" className="variable-check" data-state={state}>
           <span id="variable-check-text" role="status" aria-live="polite">
             {line}
           </span>{" "}
@@ -402,22 +401,22 @@ function Editor({ request, onEnd }: { request: EditorRequest; onEnd: () => void 
             ))}
           </span>
         </div>
-        <div id="variable-picture" class="variable-picture" aria-label="How the formula was read">
+        <div id="variable-picture" className="variable-picture" aria-label="How the formula was read">
           {picture && <Picture part={picture.picture} />}
         </div>
       </div>
-      <div class="variable-actions">
+      <div className="variable-actions">
         <button type="button" id="variable-save" disabled={busy} onClick={() => void waiting(() => save(false))}>
           {saved ? "Save changes" : "Save to My variables"}
         </button>
         <button type="button" id="variable-save-new" hidden={!saved} disabled={busy} onClick={() => void waiting(() => save(true))}>
           Save as new
         </button>
-        <button type="button" id="variable-apply" class="primary" disabled={busy} onClick={() => void waiting(use)}>
+        <button type="button" id="variable-apply" className="primary" disabled={busy} onClick={() => void waiting(use)}>
           {request.use}
         </button>
       </div>
-      <p id="variable-message" class={message?.failed ? "backtest-failed" : "hint"} role="status" aria-live="polite">
+      <p id="variable-message" className={message?.failed ? "backtest-failed" : "hint"} role="status" aria-live="polite">
         {message?.text}
       </p>
       <details id="variable-inputs">

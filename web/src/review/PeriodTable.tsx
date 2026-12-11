@@ -10,14 +10,14 @@ export function PeriodReturns({ periods }: { periods: Read<PeriodRow[]> }) {
   return (
     <div>
       <h3>Returns by holding period</h3>
-      <p class="hint">Green: strategy. Grey: SPY. Each bar is one rebalance period, not an annual return.</p>
+      <p className="hint">Green: strategy. Grey: SPY. Each bar is one rebalance period, not an annual return.</p>
       {periods.state === "done" ? (
         <>
           <PeriodBars periods={periods.value} />
           <PeriodTable periods={periods.value} />
         </>
       ) : (
-        periods.state === "failed" && <p class="screen-message warning">{periods.failure.message}</p>
+        periods.state === "failed" && <p className="screen-message warning">{periods.failure.message}</p>
       )}
     </div>
   );

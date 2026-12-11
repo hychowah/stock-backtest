@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useState } from "react";
 import { act } from "../live.ts";
 import { asFailure } from "../read.ts";
 

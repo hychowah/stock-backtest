@@ -319,3 +319,23 @@ test("Tune puts a run's settings into the live draft without its name, and addin
   expect(tuned.strategy).toEqual(original.strategy);
   expect(tuned.schedule).toEqual(original.schedule);
 });
+
+test("integer fields can be cleared and rank bounds are reconciled on commit", async ({ page }) => {
+  await page.goto("/");
+  await page.click("#mode-backtest");
+  const trials = page.locator("#random-trials");
+  await trials.fill("");
+  await expect(trials).toHaveValue("");
+  expect(await trials.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
+  await trials.pressSequentially("12");
+  await expect(trials).toHaveValue("12");
+
+  const first = page.locator("#step-rank_from-3");
+  const last = page.locator("#step-rank_to-3");
+  await first.fill("");
+  await expect(first).toHaveValue("");
+  await first.pressSequentially("60");
+  await expect(last).toHaveValue("50");
+  await first.press("Enter");
+  await expect(last).toHaveValue("60");
+});

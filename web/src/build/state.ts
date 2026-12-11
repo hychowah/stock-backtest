@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useState } from "react";
 import type { RunRow } from "../api/RunRow.ts";
 import { defaultName, settingsOf } from "../describe.ts";
 import { type Draft, defaultDraft, fromRun, readDraft, setMarket } from "../draft.ts";

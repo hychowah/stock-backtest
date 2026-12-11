@@ -1,5 +1,4 @@
-import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { type ReactNode, useState } from "react";
 import { toCsv } from "../csv.ts";
 import { asFailure } from "../read.ts";
 
@@ -8,7 +7,7 @@ import { asFailure } from "../read.ts";
  *  it may return a promise, for rows that are read only then. A failure to
  *  read them shows beside the button, and the button waits while they are
  *  read. */
-export function Download({ id, file, rows, children }: { id?: string; file: string; rows: () => readonly object[] | Promise<readonly object[]>; children: ComponentChildren }) {
+export function Download({ id, file, rows, children }: { id?: string; file: string; rows: () => readonly object[] | Promise<readonly object[]>; children: ReactNode }) {
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -36,7 +35,7 @@ export function Download({ id, file, rows, children }: { id?: string; file: stri
         {children}
       </button>
       {failure && (
-        <span class="screen-message warning" role="alert">
+        <span className="screen-message warning" role="alert">
           {" "}
           {failure}
         </span>

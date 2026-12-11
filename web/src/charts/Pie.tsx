@@ -31,27 +31,27 @@ export function Pie({ slices, total, sign }: { slices: Slice[]; total: number; s
     <figure>
       <h4>{heading}</h4>
       <div
-        class="contribution-pie"
+        className="contribution-pie"
         role="img"
         aria-label={description}
-        style={`background:${parts.length ? "conic-gradient(" + parts.map((part) => `${part.color} ${part.arc.start}% ${part.arc.end}%`).join(",") + ")" : "#e5eae4"}`}
+        style={{ background: parts.length ? "conic-gradient(" + parts.map((part) => `${part.color} ${part.arc.start}% ${part.arc.end}%`).join(",") + ")" : "#e5eae4" }}
       >
-        <div class="contribution-pie-center">
+        <div className="contribution-pie-center">
           {written}
           <small>portfolio impact</small>
         </div>
       </div>
       {parts.length ? (
-        <ul class="contribution-legend">
+        <ul className="contribution-legend">
           {parts.map((part) => (
             <li key={part.label}>
-              <i style={`background:${part.color}`} />
+              <i style={{ background: part.color }} />
               {part.label} · {share(part)} · {points(part.contribution)}
             </li>
           ))}
         </ul>
       ) : (
-        <p class="hint">No {heading.toLowerCase()} in this period.</p>
+        <p className="hint">No {heading.toLowerCase()} in this period.</p>
       )}
     </figure>
   );

@@ -10,16 +10,16 @@ export function Navigation({ active, queued, result = null }: { active: Workspac
     { view: "data", label: "Data & preparation", href: "data.html", path: "M4 5c0-4 16-4 16 0S4 9 4 5Zm0 0v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0" },
   ];
   return <nav id="workspace-nav" aria-label="Research workspace">
-    <a class="workspace-brand" href={index + "#/build"}>
-      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M9 12h8l10 12M9 24h8l10-12" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><circle cx="11" cy="18" r="1.3" fill="#d5e7a5"/></svg>
+    <a className="workspace-brand" href={index + "#/build"}>
+      <svg className="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M9 12h8l10 12M9 24h8l10-12" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round"/><circle cx="11" cy="18" r="1.3" fill="#d5e7a5"/></svg>
       <span>Stock Backtest<small>Research studio</small></span>
     </a>
-    <span class="navigation-label">Workspace</span>
+    <span className="navigation-label">Workspace</span>
     {items.map((item) => <a key={item.view} href={item.href} aria-current={active === item.view ? "page" : undefined}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.path}/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={item.path}/></svg>
       <span>{item.label}</span>
       {item.view === "runs" && queued !== undefined && <span id="workspace-queue-count">{queued}</span>}
     </a>)}
-    <div class="navigation-note">A little more signal.<br/>A little less noise.<small>Research from saved market data</small></div>
+    <div className="navigation-note">A little more signal.<br/>A little less noise.<small>Research from saved market data</small></div>
   </nav>;
 }

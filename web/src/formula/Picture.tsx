@@ -1,4 +1,4 @@
-import type { ComponentChildren } from "preact";
+import type { ReactNode } from "react";
 import type { Picture as Part } from "../api/Picture.ts";
 
 const OPERATORS = { "+": "+", "-": "−", "*": "×" } as const;
@@ -8,8 +8,8 @@ const OPERATORS = { "+": "+", "-": "−", "*": "×" } as const;
  *  zero), a function with its hint as the tooltip, and brackets only where
  *  the server set `parens`. */
 export function Picture({ part }: { part: Part }) {
-  let drawn: ComponentChildren;
-  if ("name" in part) drawn = <span class="variable-picture-name">{part.name}</span>;
+  let drawn: ReactNode;
+  if ("name" in part) drawn = <span className="variable-picture-name">{part.name}</span>;
   else if ("number" in part) drawn = part.number + (part.unit ? " " + part.unit : "");
   else if ("fn" in part)
     drawn = (
@@ -26,7 +26,7 @@ export function Picture({ part }: { part: Part }) {
     );
   else if (part.op === "/")
     drawn = (
-      <span class="variable-picture-fraction">
+      <span className="variable-picture-fraction">
         <span>
           <Picture part={part.top} />
         </span>

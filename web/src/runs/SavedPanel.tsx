@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "react";
 import type { RunRow } from "../api/RunRow.ts";
 import { client } from "../client.ts";
 import { formatTime, percent } from "../format.ts";
@@ -80,14 +80,14 @@ export function SavedPanel() {
   const reading = active && described.state === "loading" ? ids.length : 0;
   const barNote = ticks.length === 1 ? "Tick another to compare." : reading ? `Reading ${reading > 1 ? reading + " stored results" : "1 stored result"}…` : "";
   return (
-    <section id="saved-panel" class="panel saved-backtests" aria-labelledby="saved-heading" ref={panel}>
-      <div class="saved-top">
-        <h3 id="saved-heading" class="run-group">
+    <section id="saved-panel" className="panel saved-backtests" aria-labelledby="saved-heading" ref={panel}>
+      <div className="saved-top">
+        <h3 id="saved-heading" className="run-group">
           Saved backtests
         </h3>
-        <p class="hint">A test that finishes is saved here automatically.</p>
+        <p className="hint">A test that finishes is saved here automatically.</p>
         <StatusLine id="saved-status" note={note} />
-        <div id="saved-bar" class="comparison-bar" hidden={!ticks.length}>
+        <div id="saved-bar" className="comparison-bar" hidden={!ticks.length}>
           {ticks.length > 0 && (
             <>
               <strong>{ticks.length > 1 ? `${ticks.length} tests ticked` : "1 test ticked."}</strong>
@@ -123,7 +123,7 @@ export function SavedPanel() {
             </>
           )}
         </div>
-        <div id="saved-head" class="run-row run-head">
+        <div id="saved-head" className="run-row run-head">
           <input
             type="checkbox"
             id="saved-tick-all"
@@ -137,7 +137,7 @@ export function SavedPanel() {
           <span>Status</span>
           <span>Type</span>
           <span>Window</span>
-          <button type="button" id="saved-sort-cagr" class="run-cagr" onClick={() => setSorting(resorted(sorting, "cagr"))} aria-current={sorting.key === "cagr" ? "true" : undefined}>
+          <button type="button" id="saved-sort-cagr" className="run-cagr" onClick={() => setSorting(resorted(sorting, "cagr"))} aria-current={sorting.key === "cagr" ? "true" : undefined}>
             {HEADINGS.cagr + (sorting.key === "cagr" ? (sorting.direction > 0 ? " ↑" : " ↓") : "")}
           </button>
           <button type="button" id="saved-sort-saved" onClick={() => setSorting(resorted(sorting, "saved"))} aria-current={sorting.key === "saved" ? "true" : undefined}>
@@ -145,9 +145,9 @@ export function SavedPanel() {
           </button>
         </div>
       </div>
-      <div id="saved-comparison" class="saved-comparison" hidden={!(active && described.state !== "loading")}>
+      <div id="saved-comparison" className="saved-comparison" hidden={!(active && described.state !== "loading")}>
         {active && described.state === "failed" && (
-          <p class="backtest-failed" role="alert">
+          <p className="backtest-failed" role="alert">
             {described.failure.message}
           </p>
         )}
@@ -157,7 +157,7 @@ export function SavedPanel() {
         {shown.length ? (
           shown.map((run) => <SavedRow key={run.id} run={run} ticked={ticked.has(run.id)} onTick={(on) => tick([run.id], on)} busy={busy} perform={perform} setNote={setNote} />)
         ) : (
-          <li class="run-empty">{chosen && all.length ? `No saved ${choiceWords(chosen)} backtests.` : "No saved backtests yet."}</li>
+          <li className="run-empty">{chosen && all.length ? `No saved ${choiceWords(chosen)} backtests.` : "No saved backtests yet."}</li>
         )}
       </ul>
     </section>
@@ -186,38 +186,38 @@ function SavedRow({ run, ticked, onTick, busy, perform, setNote }: { run: RunRow
     if (await perform(() => client.editRun(run.id, { name: text }), `Renamed to “${text}”. Its ID and stored results are unchanged.`)) setRenaming(null);
   }
   return (
-    <li class="run-row" data-state={run.locked ? "locked" : undefined}>
+    <li className="run-row" data-state={run.locked ? "locked" : undefined}>
       <input type="checkbox" id={`saved-tick-${run.id}`} aria-label={`Tick ${run.name}`} checked={ticked} onChange={(event) => onTick(event.currentTarget.checked)} />
-      <button type="button" class="run-name" id={`saved-open-${run.id}`} title={`Open the result of ${run.name}`} onClick={() => go({ view: "review", id: run.id })}>
+      <button type="button" className="run-name" id={`saved-open-${run.id}`} title={`Open the result of ${run.name}`} onClick={() => go({ view: "review", id: run.id })}>
         <span>{run.name}</span>
       </button>
-      <span class="run-status">
-        <span class="queue-state">{run.locked ? "Locked" : "Saved"}</span>
+      <span className="run-status">
+        <span className="queue-state">{run.locked ? "Locked" : "Saved"}</span>
       </span>
-      <span class="run-type">{kindWords(run.schedule)}</span>
-      <span class="run-window">{windowWords(run.schedule)}</span>
-      <span class="run-cagr" title={run.schedule.trials === undefined ? undefined : "Median trial CAGR"}>
+      <span className="run-type">{kindWords(run.schedule)}</span>
+      <span className="run-window">{windowWords(run.schedule)}</span>
+      <span className="run-cagr" title={run.schedule.trials === undefined ? undefined : "Median trial CAGR"}>
         {cagr === null ? "—" : percent(cagr)}
       </span>
-      <span class="run-time" title={new Date(savedAt(run)).toLocaleString()}>
+      <span className="run-time" title={new Date(savedAt(run)).toLocaleString()}>
         {formatTime(savedAt(run))}
       </span>
-      <details class="run-menu" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <details className="run-menu" onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary id={`saved-menu-${run.id}`} aria-label={`Details of ${run.name}`}>
           Details
         </summary>
         {open && <RunDetails id={run.id} saved />}
-        <div class="run-actions">
+        <div className="run-actions">
           {renaming !== null ? (
             <>
-              <label class="saved-rename">
+              <label className="saved-rename">
                 New name
                 <input
                   ref={input}
                   id={`saved-rename-${run.id}`}
                   value={renaming}
-                  maxlength={120}
-                  onInput={(event) => setRenaming(event.currentTarget.value)}
+                  maxLength={120}
+                  onChange={(event) => setRenaming(event.currentTarget.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();

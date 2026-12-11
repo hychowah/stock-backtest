@@ -1,4 +1,4 @@
-import { Fragment } from "preact";
+import { Fragment } from "react";
 import type { Trail } from "../describe.ts";
 
 /** A holding's or a pick's step trail (describe.ts trailOf): for each sleeve
@@ -10,7 +10,7 @@ export function StepTrail({ trails }: { trails: Trail[] }) {
       {trails.map((trail, i) => (
         <Fragment key={i}>
           {trail.sleeve !== null && <p>{trail.sleeve}</p>}
-          <ol class="step-trail" aria-label="Step trail">
+          <ol className="step-trail" aria-label="Step trail">
             {trail.lines.map((line, j) => (
               <li key={j}>{line}</li>
             ))}
