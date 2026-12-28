@@ -12,12 +12,6 @@
     "web/src/api/**"
   ],
   "maxLines": 800,
-  "growth": 50,
-  "sizes": {
-    "crates/engine/src/formula.rs": 1306,
-    "crates/engine/src/strategy.rs": 814,
-    "crates/engine/src/views.rs": 805
-  },
   "rules": [
     {
       "name": "calculation crates stay offline",

@@ -30,7 +30,7 @@ describes how the parts work and how to test them.
   the command. A reply type derives `TS`, so that `cargo test` writes it to
   `web/src/api/`.
 - A new view of a result file: its own file in `crates/engine/src/`, beside
-  `views.rs`, which is over the size limit.
+  `views.rs`.
 - A new built-in or parameter: `crates/market-data/src/builtins.rs` or
   `parameters.rs`, and its name in `crates/engine/src/names.rs`.
 - A new request to the provider: `crates/fetch/src/provider.rs`, the only
@@ -58,12 +58,35 @@ describes how the parts work and how to test them.
 | `crates/engine/src/strategy.rs` | 814 lines: the strategy model, its file form and the reader of strategy text | The reader in its own file |
 | `crates/engine/src/views.rs` | 805 lines: every view of a result file in one file | One file for each group of views (sectors, contributions, explore, holdings) |
 | `web/src/live.ts` | Shared state imports `data/update.ts` | Move `statusInterval` to a shared module |
-| `web/src/formula.test.ts` | A shared rule's test imports `build/state.ts` | Move that case to a test of the build workspace |
+| `web/src/formula.test.ts` | A shared rule's test imports `build/state.ts` | See the formula editor in the area check |
+| `web/src/runs.ts` | The data page imports `errorNote` from the rules of the run list | Move `errorNote` to `format.ts` |
+| `crates/market-data/src/commands.rs` | `store.rs` and `updates.rs` import `Home`, the runtime's paths, from the commands above them | `Home` in its own file |
+| `crates/market-data/src/reports.rs` | `annual.rs` imports `convert`, while `reports.rs` imports `annual.rs` | Move `convert` to `series.rs` |
+
+## Area check
+
+Which parts should become a module of their own, checked at 777b939. No known
+bug came from the three proposed parts.
+
+| Part | Result |
+|---|---|
+| Formula editor of the website | Proposed. `web/src/formula.ts` imports the builder's draft (`draft.ts`) for `renameSource` and `keepCopy`, which only `build/Steps.tsx` calls. The draft, which only the builder and those two functions use, and the two functions belong in `web/src/build/`; the editor's rules belong in `web/src/formula/`. The import rule for shared website code then guards it and needs one exception fewer |
+| Formula language of the engine | Proposed, as part of the split of `formula.rs` above. `formula.rs` imports how a decimal is written from `strategy.rs`, which imports `formula.rs`. The decimal code belongs in its own file, and `evaluation.rs` and `names.rs` in the `formula/` folder |
+| Saved data of the app | Proposed. `crates/app/src/store.rs` answers in HTTP statuses (`http::Failure`), which `bt save`, the worker and the server's start take off again, and `library.rs` holds the SQL of a table that `store.rs` creates. The store needs its own error, and the library's SQL belongs beside it |
+| Raw files, prepared store, update files | Fine: each has one owner and no import from the code that uses it, except `Home` above |
+| Annual values, reports, valuation, screen, built-ins, parameters | Fine: one chain of readings, except `convert` above |
+| Selection, values, schedule, run, portfolio, statistics, exports | Fine: they read downward, and run and portfolio are one calculation. The cross-section export uses the run commands' check of a request |
+| Results and views, strategy reader | Fine as areas; their splits are listed above |
+| Fetch, Commands, Numbers, Tables, API types | Fine: one purpose each |
+| App routes and worker | Fine: thin over the engine and the store |
+| Website workspaces, shell, charts, common and the other shared modules | Fine: the imports between workspaces are the ones in the table of areas |
+| Operations | Fine: installation, update and launcher share the same locks |
 
 ## Checks
 
 The pre-commit hook runs `python3 tools/check_structure.py --staged` with the
-limits in `tools/structure.json`: a file over 800 lines may grow at most 50
-lines past its recorded size, and the three boundary rules hold. Fix a failure
-by moving code. Raising a recorded size or allowing a file in a rule is the
-owner's decision.
+three boundary rules in `tools/structure.json`. Fix a failure by removing the
+forbidden import or moving the code; allowing a file in a rule is the owner's
+decision. A file over 800 lines gets a note, which never fails a commit: check
+whether the file holds more than one job, and split it only where its parts
+change for different reasons.

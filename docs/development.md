@@ -37,7 +37,7 @@ and where new code goes.
 | `results/` | The frozen January study record ([results/README.md](../results/README.md)) |
 | `docs/` | The [command-line guide](command-line.md), [methodology](methodology.md), [parameter catalog](parameter-catalog.md) and [running the program](running.md) |
 | `install.sh`, `ops/` | Committed-version installation, daily maintenance and the terminal launcher |
-| `tools/` | The structure check, its limits and the pre-commit hook that runs it |
+| `tools/` | The structure check, its rules and the pre-commit hook that runs it |
 
 ## Testing
 
