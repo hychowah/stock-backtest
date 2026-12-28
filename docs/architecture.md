@@ -15,7 +15,7 @@ describes how the parts work and how to test them.
 | Fetch | `crates/fetch/` | The data update: the provider's client (`src/provider.rs`), what an update asks for, and the update itself, the only caller of Market data's raw writer | Market data |
 | App | `crates/app/` | `bt serve`: the run list and queue, the worker, the variable library and the HTTP routes | Engine, Market data, Tables |
 | Commands | `crates/bt/` | The `bt` program: arguments to a request, the reply as JSON. Its tests check the product through commands and HTTP | Every crate |
-| Website shared | `web/src/*.ts`, `web/src/common/`, `web/src/charts/`, `web/src/formula/` | Rules and data access that several workspaces use; `client.ts` makes every request | `web/src/api/` |
+| Website shared | `web/src/*.ts`, `web/src/common/`, `web/src/charts/`, `web/src/formula/` | Rules and data access that several workspaces use; `client.ts` makes every request. `back.ts`, which both pages start, answers a page that frames the site | `web/src/api/` |
 | Website workspaces | `web/src/build/`, `review/`, `runs/`, `data/` | One workspace each: its views, and its own rules beside them | Website shared. `review` and `runs` open the builder through `build/Build.tsx`, and `data` uses the shell's `Navigation` |
 | Website shell | `web/src/shell/`, `main.tsx` | Navigation, the status bar and the workspaces put together | Workspaces, Website shared |
 | API types | `web/src/api/` | The request and reply types, written by `cargo test`. Never edited by hand | Nothing |
