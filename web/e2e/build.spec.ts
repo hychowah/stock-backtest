@@ -232,9 +232,6 @@ test("touch and pen can drag the numbered handle on a narrow page", async ({ pag
   await page.setViewportSize({ width: 400, height: 850 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  // The first screen's day makes the header taller, and the browser then
-  // changes scrollY to keep the list in place: wait for it before scrolling.
-  await expect(page.locator("header .pill")).not.toBeEmpty();
   const list = page.locator("#strategy-steps");
   await list.evaluate((el) => el.scrollIntoView({ block: "center" }));
   const scroll = await page.evaluate(() => scrollY);

@@ -23,6 +23,34 @@ const DEFAULT: ScreenBody = {
   },
 };
 
+test("the day appears in the page header without moving the page", async ({ page }) => {
+  // Wide, narrow, and narrow enough for the day to take a line of its own.
+  for (const width of [1440, 400, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/screen", async (route) => {
+      await held;
+      await route.continue();
+    });
+    const asked = page.waitForRequest("**/api/screen");
+    await page.goto("/");
+    await asked;
+    const pill = page.locator("header .pill");
+    await expect(pill).toBeEmpty();
+    await expect(pill).toBeHidden();
+    const places = async () => ({
+      header: await page.locator("main > header").boundingBox(),
+      below: await page.locator(".studio-heading").boundingBox(),
+    });
+    const before = await places();
+    release();
+    await expect(pill).not.toBeEmpty();
+    expect(await places(), `at ${width} pixels`).toEqual(before);
+    await page.unroute("**/api/screen");
+  }
+});
+
 test("the latest picks and a pick's step trail equal the reply of POST /api/screen", async ({ page, home }) => {
   const reply = await home.api<ScreenReply>("POST", "/api/screen", DEFAULT);
   expect(reply.picks.length).toBeGreaterThan(1);
