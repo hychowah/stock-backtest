@@ -9,7 +9,7 @@ mod common;
 use common::provider::{Encoding, FakeProvider};
 use common::{Server, fixtures, serve, serve_with};
 use market_data::commands::Home;
-use market_data::updates::UpdateLock;
+use market_data::updates::{UpdateLock, lock_held};
 use serde_json::{Value, json};
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -72,6 +72,13 @@ fn start_while_an_update_runs_is_refused_and_stop_asks_it_to_end() {
     // The update ends: the record and the lock say so, and a stop is refused.
     record(&home, "stopped", None);
     drop(lock);
+    // The other tests of this file start processes, and a child holds a copy
+    // of the lock file until it runs its own program: the lock can outlive the drop.
+    let dropped = Instant::now();
+    while lock_held(&home) {
+        assert!(dropped.elapsed() < Duration::from_secs(10), "the lock is not freed");
+        std::thread::sleep(Duration::from_millis(1));
+    }
     assert_eq!(server.change("POST", "/api/data/stop", json!({})).0, 409);
 }
 
