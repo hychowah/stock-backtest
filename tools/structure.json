@@ -48,7 +48,6 @@
       "why": "The plain modules of web/src/ and its common, charts and formula folders are shared by every workspace, so a workspace's rule must not be needed to load them.",
       "fix": "Move the shared rule into a plain module of web/src/, or keep the code in the workspace that owns it.",
       "allow": [
-        "web/src/formula.test.ts",
         "web/src/live.ts"
       ]
     }

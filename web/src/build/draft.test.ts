@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Market } from "./api/Market.ts";
-import type { RunRow } from "./api/RunRow.ts";
-import type { Schedule } from "./api/Schedule.ts";
-import type { StrategyFile } from "./api/StrategyFile.ts";
-import type { Variable } from "./api/Variable.ts";
+import type { Market } from "../api/Market.ts";
+import type { RunRow } from "../api/RunRow.ts";
+import type { Schedule } from "../api/Schedule.ts";
+import type { StrategyFile } from "../api/StrategyFile.ts";
+import type { Variable } from "../api/Variable.ts";
+import { requestVariables } from "../variables.ts";
 import {
   addStep,
   commitRanks,
@@ -15,11 +16,13 @@ import {
   editStep,
   formOf,
   fromRun,
+  keepCopy,
   moveStep,
   readDraft,
   removeSleeve,
   removeStep,
   renameSleeve,
+  renameSource,
   resetStrategy,
   scheduleOf,
   setMarket,
@@ -27,7 +30,6 @@ import {
   sleeveName,
   strategyFile,
 } from "./draft.ts";
-import { requestVariables } from "./variables.ts";
 
 const shape = (draft: Draft, sleeve = 0) => draft.sleeves[sleeve]!.steps.map(({ id: _id, ...step }) => step);
 const ids = (draft: Draft, sleeve = 0) => draft.sleeves[sleeve]!.steps.map((step) => step.id);
@@ -167,7 +169,7 @@ test("a run's strategy file comes back from its draft unchanged, for each fictio
   // The cases' strategy files: those of the built-in cases are in canonical
   // form; those of the formula cases differ from it only by the variables'
   // displays, which a draft copies as it gets them.
-  const root = new URL("../../fixtures/fictional/cases/", import.meta.url);
+  const root = new URL("../../../fixtures/fictional/cases/", import.meta.url);
   let checked = 0;
   for (const group of readdirSync(root)) {
     for (const name of readdirSync(new URL(group + "/", root))) {
@@ -206,4 +208,41 @@ test("a strategy file carries the variables of the request, and none when there 
   const draft = { ...defaultDraft(), variables: { Quality: { formula: "ROE", display: "percent" } } };
   assert.deepEqual(strategyFile(draft, library).variables, requestVariables(draft.variables, library));
   assert.equal("variables" in strategyFile(defaultDraft(), []), false);
+});
+
+const entry = (id: number, name: string, uses: string[] = []): Variable => ({ id, name, formula: `ROE * ${id}`, display: "percent", favourite: false, uses });
+
+test("a renamed library entry is renamed in the steps that read it, unless the draft has its own variable of that name", () => {
+  const draft = defaultDraft();
+  draft.sleeves[0]!.steps.push({ filter: "asset  TURNOVER", op: ">", value: "1", id: 9 }, { rank: "Asset turnover", order: "lowest", from: 1, to: 5, id: 10 });
+  const renamed = renameSource(draft, "Asset turnover", "Turnover");
+  assert.deepEqual(
+    renamed.sleeves[0]!.steps.map((step) => ("rank" in step ? step.rank : step.filter)),
+    ["Market cap", "Enterprise value", "EBITDA yield", "Turnover", "Turnover"],
+  );
+  const own = { ...draft, variables: { "Asset Turnover": { formula: "Revenue / Total assets", display: "multiple" } } };
+  assert.equal(renameSource(own, "Asset turnover", "Turnover"), own);
+});
+
+test("a deleted entry that the steps read stays in the draft as its own copy, with the entries it uses", () => {
+  const library = [entry(1, "Base"), entry(2, "Other"), entry(3, "Mid", ["Base"]), entry(4, "Gone", ["Base", "Mid"])];
+  const draft = defaultDraft();
+  draft.sleeves[0]!.steps.push({ rank: "gone", order: "highest", from: 1, to: 5, id: 9 });
+  const kept = keepCopy(draft, library[3]!, library);
+  assert.deepEqual(kept.variables, {
+    Base: { formula: "ROE * 1", display: "percent" },
+    Mid: { formula: "ROE * 3", display: "percent" },
+    Gone: { formula: "ROE * 4", display: "percent" },
+  });
+  // A used entry the draft already has, identical, is not copied again.
+  const same = { ...draft, variables: { base: { formula: "ROE * 1", display: "percent" } } };
+  assert.deepEqual(Object.keys(keepCopy(same, library[3]!, library).variables), ["base", "Mid", "Gone"]);
+  // One the draft has with another formula or display would change what the step reads: nothing is copied.
+  for (const base of [{ formula: "ROA", display: "percent" }, { formula: "ROE * 1", display: "number" }]) {
+    const owned = { ...draft, variables: { base } };
+    assert.equal(keepCopy(owned, library[3]!, library), owned);
+  }
+  // A draft whose steps do not read the entry stays as it is.
+  const plain = defaultDraft();
+  assert.equal(keepCopy(plain, library[3]!, library), plain);
 });

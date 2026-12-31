@@ -1,12 +1,11 @@
-import type { CatalogReply } from "./api/CatalogReply.ts";
-import type { CheckedFormula } from "./api/CheckedFormula.ts";
-import type { Display } from "./api/Display.ts";
-import type { Fault } from "./api/Fault.ts";
-import type { Unit } from "./api/Unit.ts";
-import type { Variable } from "./api/Variable.ts";
-import { type Draft, isRank, sourceOf } from "./draft.ts";
-import { describeSource, displayName, type Known } from "./sources.ts";
-import { nameKey } from "./variables.ts";
+import type { CatalogReply } from "../api/CatalogReply.ts";
+import type { CheckedFormula } from "../api/CheckedFormula.ts";
+import type { Display } from "../api/Display.ts";
+import type { Fault } from "../api/Fault.ts";
+import type { Unit } from "../api/Unit.ts";
+import type { Variable } from "../api/Variable.ts";
+import { describeSource, displayName, type Known } from "../sources.ts";
+import { nameKey } from "../variables.ts";
 
 /** The formula editor's rules. The server reads each formula and answers
  *  with its picture, unit and displays, or a fault with its characters and
@@ -131,46 +130,4 @@ export function typingMatches(before: string, words: readonly Word[]): { start: 
 export function useSource(opened: Opened | null, text: string, display: Display, checked: CheckedFormula): string | null {
   if (opened && text === opened.text && display === (opened.display ?? checked.display)) return opened.source;
   return display === checked.display ? checked.canonical : null;
-}
-
-const reads = (draft: Draft, key: string) => draft.sleeves.some((sleeve) => sleeve.steps.some((step) => nameKey(sourceOf(step)) === key));
-const owns = (draft: Draft, key: string) => Object.keys(draft.variables).some((name) => nameKey(name) === key);
-
-/** The draft after library entry `from` was renamed `to`: its steps that
- *  read `from` read `to`. A draft with a variable of its own named `from`
- *  reads that variable, so it stays as it is. */
-export function renameSource(draft: Draft, from: string, to: string): Draft {
-  const key = nameKey(from);
-  if (owns(draft, key) || !reads(draft, key)) return draft;
-  return {
-    ...draft,
-    sleeves: draft.sleeves.map((sleeve) => ({
-      ...sleeve,
-      steps: sleeve.steps.map((step) => (nameKey(sourceOf(step)) !== key ? step : isRank(step) ? { ...step, rank: to } : { ...step, filter: to })),
-    })),
-  };
-}
-
-/** The draft after library entry `gone` was deleted: when its steps read the
- *  entry (and no variable of its own has that name), it keeps its own copy of
- *  the entry and of the entries that the entry uses, in library order, so
- *  that its steps read the same formulas. A used entry that the draft has an
- *  identical variable of its own for is not copied again. When the draft has
- *  one that differs (in formula or display), the copy would read it instead,
- *  so nothing is copied and the step stays refused, as it was. */
-export function keepCopy(draft: Draft, gone: Variable, library: readonly Variable[]): Draft {
-  const key = nameKey(gone.name);
-  if (owns(draft, key) || !reads(draft, key)) return draft;
-  const needed = new Set(gone.uses.map(nameKey));
-  const used = library.filter((entry) => entry.id !== gone.id && needed.has(nameKey(entry.name)));
-  const ownOf = (entry: Variable) => Object.entries(draft.variables).find(([name]) => nameKey(name) === nameKey(entry.name))?.[1];
-  const differs = (entry: Variable) => {
-    const own = ownOf(entry);
-    return own !== undefined && (own.formula !== entry.formula || own.display !== entry.display);
-  };
-  if (used.some(differs)) return draft;
-  const copied = [...used.filter((entry) => !ownOf(entry)), gone];
-  const variables = { ...draft.variables };
-  for (const entry of copied) variables[entry.name] = { formula: entry.formula, display: entry.display };
-  return { ...draft, variables };
 }

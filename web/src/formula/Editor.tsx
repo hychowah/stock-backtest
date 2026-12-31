@@ -6,12 +6,12 @@ import type { FileVariable } from "../api/FileVariable.ts";
 import type { FormulaReply } from "../api/FormulaReply.ts";
 import type { Variable } from "../api/Variable.ts";
 import { client } from "../client.ts";
-import { type Edited, faultLine, faultRange, formulaWords, readyLine, shownDisplay, spelling, typingMatches, useSource, type Word } from "../formula.ts";
 import { changeLibrary, useLibrary } from "../live.ts";
 import { asFailure } from "../read.ts";
 import { displayName } from "../sources.ts";
 import { checkVariables, ownCheckVariables } from "../variables.ts";
 import { Picture } from "./Picture.tsx";
+import { type Edited, faultLine, faultRange, formulaWords, readyLine, shownDisplay, spelling, typingMatches, useSource, type Word } from "./rules.ts";
 
 /** Edits after which a formula is checked, in ms. */
 const CHECK_DELAY = 400;

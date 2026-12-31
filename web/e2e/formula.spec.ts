@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import type { RunRow } from "../src/api/RunRow.ts";
 import type { RunsReply } from "../src/api/RunsReply.ts";
 import type { Variable } from "../src/api/Variable.ts";
-import { type Draft, defaultDraft } from "../src/draft.ts";
+import { type Draft, defaultDraft } from "../src/build/draft.ts";
 import { expect, test } from "./fixture.ts";
 
 // The library belongs to the worker's home, so each check uses names of its own.

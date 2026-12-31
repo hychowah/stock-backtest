@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { RunRow } from "../api/RunRow.ts";
 import { defaultName, settingsOf } from "../describe.ts";
-import { type Draft, defaultDraft, fromRun, readDraft, setMarket } from "../draft.ts";
 import { go } from "../route.ts";
+import { type Draft, defaultDraft, fromRun, readDraft, setMarket } from "./draft.ts";
 
 /** What Build strategy shows, kept in this module so that the other
  *  workspaces can load a run into it: the live draft (kept in localStorage)

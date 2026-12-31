@@ -1,5 +1,5 @@
+import { PRESETS, type ScheduleForm } from "./draft.ts";
 import { NumberInput } from "./NumberInput.tsx";
-import { PRESETS, type ScheduleForm } from "../draft.ts";
 
 /** Dates and frequency, for a dated test: the window inside the market's
  *  sessions, the interval (a preset, or a custom count of weeks or months),

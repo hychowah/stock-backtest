@@ -3,6 +3,11 @@ import type { CatalogReply } from "../api/CatalogReply.ts";
 import type { FileVariable } from "../api/FileVariable.ts";
 import type { Variable } from "../api/Variable.ts";
 import { client } from "../client.ts";
+import { openEditor } from "../formula/Editor.tsx";
+import { type Edited, editedSource, isFormulaText } from "../formula/rules.ts";
+import { useRead } from "../read.ts";
+import { describeSource, displayName, type Known, sourceGroups, textChoices } from "../sources.ts";
+import { requestVariables } from "../variables.ts";
 import {
   addStep,
   commitRanks,
@@ -11,20 +16,17 @@ import {
   editStep,
   isRank,
   isTextFilter,
+  keepCopy,
   moveStep,
   removeSleeve,
   removeStep,
   renameSleeve,
+  renameSource,
   setSource,
   sleeveName,
   sourceOf,
   type Step,
-} from "../draft.ts";
-import { type Edited, editedSource, isFormulaText, keepCopy, renameSource } from "../formula.ts";
-import { openEditor } from "../formula/Editor.tsx";
-import { useRead } from "../read.ts";
-import { describeSource, displayName, type Known, sourceGroups, textChoices } from "../sources.ts";
-import { requestVariables } from "../variables.ts";
+} from "./draft.ts";
 import { useRowDrag } from "./drag.ts";
 import { NumberInput } from "./NumberInput.tsx";
 import { Picker } from "./Picker.tsx";

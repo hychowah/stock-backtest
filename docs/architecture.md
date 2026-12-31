@@ -15,8 +15,8 @@ describes how the parts work and how to test them.
 | Fetch | `crates/fetch/` | The data update: the provider's client (`src/provider.rs`), what an update asks for, and the update itself, the only caller of Market data's raw writer | Market data |
 | App | `crates/app/` | `bt serve`: the run list and queue, the worker, the variable library and the HTTP routes | Engine, Market data, Tables |
 | Commands | `crates/bt/` | The `bt` program: arguments to a request, the reply as JSON. Its tests check the product through commands and HTTP | Every crate |
-| Website shared | `web/src/*.ts`, `web/src/common/`, `web/src/charts/`, `web/src/formula/` | Rules and data access that several workspaces use; `client.ts` makes every request. `back.ts`, which both pages start, answers a page that frames the site | `web/src/api/` |
-| Website workspaces | `web/src/build/`, `review/`, `runs/`, `data/` | One workspace each: its views, and its own rules beside them | Website shared. `review` and `runs` open the builder through `build/Build.tsx`, and `data` uses the shell's `Navigation` |
+| Website shared | `web/src/*.ts`, `web/src/common/`, `web/src/charts/`, `web/src/formula/` | Rules and data access that several workspaces use; `client.ts` makes every request. `formula/` is the formula editor: its rules and its dialog. `back.ts`, which both pages start, answers a page that frames the site | `web/src/api/` |
+| Website workspaces | `web/src/build/`, `review/`, `runs/`, `data/` | One workspace each: its views, and its own rules beside them, such as the builder's draft in `build/draft.ts` | Website shared. `review` and `runs` open the builder through `build/Build.tsx`, and `data` uses the shell's `Navigation` |
 | Website shell | `web/src/shell/`, `main.tsx` | Navigation, the status bar and the workspaces put together | Workspaces, Website shared |
 | API types | `web/src/api/` | The request and reply types, written by `cargo test`. Never edited by hand | Nothing |
 | Operations | `install.sh`, `ops/`, `tests/test_runtime.py` | Installation, the nightly update and the launcher | The built `bt` |
@@ -58,7 +58,6 @@ describes how the parts work and how to test them.
 | `crates/engine/src/strategy.rs` | 814 lines: the strategy model, its file form and the reader of strategy text | The reader in its own file |
 | `crates/engine/src/views.rs` | 805 lines: every view of a result file in one file | One file for each group of views (sectors, contributions, explore, holdings) |
 | `web/src/live.ts` | Shared state imports `data/update.ts` | Move `statusInterval` to a shared module |
-| `web/src/formula.test.ts` | A shared rule's test imports `build/state.ts` | See the formula editor in the area check |
 | `web/src/runs.ts` | The data page imports `errorNote` from the rules of the run list | Move `errorNote` to `format.ts` |
 | `crates/market-data/src/commands.rs` | `store.rs` and `updates.rs` import `Home`, the runtime's paths, from the commands above them | `Home` in its own file |
 | `crates/market-data/src/reports.rs` | `annual.rs` imports `convert`, while `reports.rs` imports `annual.rs` | Move `convert` to `series.rs` |
@@ -66,11 +65,11 @@ describes how the parts work and how to test them.
 ## Area check
 
 Which parts should become a module of their own, checked at 777b939. No known
-bug came from the three proposed parts.
+bug came from the two proposed parts. A third, the formula editor of the
+website, has since been separated.
 
 | Part | Result |
 |---|---|
-| Formula editor of the website | Proposed. `web/src/formula.ts` imports the builder's draft (`draft.ts`) for `renameSource` and `keepCopy`, which only `build/Steps.tsx` calls. The draft, which only the builder and those two functions use, and the two functions belong in `web/src/build/`; the editor's rules belong in `web/src/formula/`. The import rule for shared website code then guards it and needs one exception fewer |
 | Formula language of the engine | Proposed, as part of the split of `formula.rs` above. `formula.rs` imports how a decimal is written from `strategy.rs`, which imports `formula.rs`. The decimal code belongs in its own file, and `evaluation.rs` and `names.rs` in the `formula/` folder |
 | Saved data of the app | Proposed. `crates/app/src/store.rs` answers in HTTP statuses (`http::Failure`), which `bt save`, the worker and the server's start take off again, and `library.rs` holds the SQL of a table that `store.rs` creates. The store needs its own error, and the library's SQL belongs beside it |
 | Raw files, prepared store, update files | Fine: each has one owner and no import from the code that uses it, except `Home` above |
@@ -79,7 +78,7 @@ bug came from the three proposed parts.
 | Results and views, strategy reader | Fine as areas; their splits are listed above |
 | Fetch, Commands, Numbers, Tables, API types | Fine: one purpose each |
 | App routes and worker | Fine: thin over the engine and the store |
-| Website workspaces, shell, charts, common and the other shared modules | Fine: the imports between workspaces are the ones in the table of areas |
+| Website workspaces, shell, formula editor, charts, common and the other shared modules | Fine: the imports between workspaces are the ones in the table of areas |
 | Operations | Fine: installation, update and launcher share the same locks |
 
 ## Checks

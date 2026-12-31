@@ -3,7 +3,7 @@ import type { ScreenBody } from "../src/api/ScreenBody.ts";
 import type { ScreenReply } from "../src/api/ScreenReply.ts";
 import { toCsv } from "../src/csv.ts";
 import { trailOf } from "../src/describe.ts";
-import { defaultDraft } from "../src/draft.ts";
+import { defaultDraft } from "../src/build/draft.ts";
 import { format } from "../src/format.ts";
 import { expect, test } from "./fixture.ts";
 
