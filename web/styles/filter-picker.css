@@ -27,7 +27,6 @@
 .filter-options [role=option] small{display:block;margin-top:2px;font-size:12px;color:#647575;overflow-wrap:anywhere}
 .filter-options [role=option]:hover{background:#edf4ee}
 .filter-options [role=option][aria-selected=true]{background:#dcebe2;box-shadow:inset 3px 0 0 #20775e}
-.filter-options [role=option][aria-disabled=true]{cursor:default;color:#8b9997;background:none;box-shadow:none}
 .filter-options-actions{border-top:1px solid #e2e7df;margin-top:4px;padding-top:4px}
 .filter-options-actions [role=option]{color:#20775e;font-weight:600}
 .filter-options-note,.filter-options-empty{margin:0;padding:10px 14px;font-size:12px;line-height:1.5;color:#647575}
@@ -44,8 +43,6 @@
 #sleeve-edit{flex-wrap:nowrap;min-width:0}
 #sleeve-edit label{font-size:13px;color:#536762;white-space:nowrap}
 #sleeve-name{flex:0 1 200px;min-width:0}
-#filter-message{min-height:0;margin:4px 0 0;font-size:13px}
-#filter-message.error{color:#a93830}
 /* Narrower pages put the step name and its buttons on one line and the three fields on the next. */
 @media(max-width:1200px){
   #strategy-steps{grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) minmax(0,1.6fr)}

@@ -41,7 +41,6 @@ th{z-index:2}
   .latest-facts strong{font-size:27px;margin-top:5px}
   .contribution-pies{grid-template-columns:repeat(2,minmax(0,1fr))}
   .contribution-legend{overflow-wrap:anywhere}
-  #custom-view > button,#schedule-results > button{display:block;width:100%;margin:10px 0}
   footer{overflow-wrap:anywhere}
 }
 

@@ -16,8 +16,6 @@
 .sector-bar:hover{background:none}
 .sector-stack{display:flex;flex-direction:column-reverse;width:100%;max-width:30px;height:190px;border-radius:3px;overflow:hidden;outline:1px solid #edf1e5;outline-offset:2px;background:#f4f6ee}
 .sector-bar.selected .sector-stack,.sector-bar:focus-visible .sector-stack{outline:2px solid #496d3d;outline-offset:3px}
-.sector-bar.incomplete{opacity:.55}
-.sector-bar.incomplete .sector-stack{outline-style:dashed}
 .sector-segment{display:block;width:100%;flex-shrink:0}
 .sector-segment.dimmed{opacity:.18}
 .sector-cash{background:repeating-linear-gradient(45deg,#d4d9cf,#d4d9cf 4px,#e6e9df 4px,#e6e9df 8px)}

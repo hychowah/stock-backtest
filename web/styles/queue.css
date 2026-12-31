@@ -64,9 +64,7 @@ li>.run-cagr::before{content:'CAGR ';color:#536762}
 .run-menu[open]{padding:6px 0 12px}
 .run-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .run-menu p{margin:5px 0 0;overflow-wrap:anywhere}
-.run-menu details{margin-top:4px}
-.run-menu details>summary,.saved-comparison summary{width:fit-content;min-height:32px;padding:7px 0;cursor:pointer;color:#536762}
-.run-menu details>p{margin-top:4px}
+.saved-comparison summary{width:fit-content;min-height:32px;padding:7px 0;cursor:pointer;color:#536762}
 .run-menu>:not(summary)+.run-actions{margin-top:10px}
 .saved-rename{flex:1 1 260px;font-size:12px}
 .saved-rename input{display:block;width:100%;margin-top:4px}
@@ -89,8 +87,6 @@ li>.run-cagr::before{content:'CAGR ';color:#536762}
 .saved-comparison tbody th{color:#536762}
 .saved-comparison .comparison-group th{padding-top:8px;border-bottom:0;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#6b7862}
 .saved-comparison td{color:#192b31}
-.saved-comparison .comparison-different>*{background:#fff2ce}
-.comparison-difference{margin-left:8px;font-size:11px;font-weight:700;color:#704d12}
 .saved-comparison details{margin-top:4px}
 /* Wide layout: both groups use the same columns. The first column holds the tick
    box of a saved row; the last column holds the row control. */
