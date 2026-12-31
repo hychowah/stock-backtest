@@ -16,7 +16,7 @@ Run these in `web/`:
 
 - `npm ci` installs the dependencies.
 - `npm run check` checks the types.
-- `npm test` runs the rule tests (`src/*.test.ts`) with `node --test`.
+- `npm test` runs the rule tests (`src/**/*.test.ts`) with `node --test`.
 - `npm run build` writes the site to `dist/`: `index.html` (Build strategy,
   Runs & saved, Result review) and `data.html` (the data page).
 

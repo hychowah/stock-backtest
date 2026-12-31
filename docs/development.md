@@ -57,8 +57,9 @@ home made from the fictional data, with a stand-in for the provider
 these on every push, and fails when the committed API types differ from the
 ones the tests write.
 
-The pre-commit hook keeps large files from growing and checks the boundaries
-of [the architecture](architecture.md#checks). Enable it once in a new clone:
+The pre-commit hook checks the boundaries of
+[the architecture](architecture.md#checks) and notes large files.
+Enable it once in a new clone:
 
 ```bash
 git config core.hooksPath tools/hooks
